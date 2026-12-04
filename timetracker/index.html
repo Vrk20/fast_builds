@@ -1,0 +1,2535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Work Hours Tracker — On-Device PWA</title>
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="512x512" href="data:image/png;base64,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" />
+  <link rel="apple-touch-icon" sizes="512x512" href="data:image/png;base64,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" />
+  <style>
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-muted: #f1f5f9;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --text-dim: #94a3b8;
+  --indigo: #4f46e5;
+  --indigo-hover: #4338ca;
+  --indigo-soft: #eef2ff;
+  --indigo-text: #4338ca;
+  --teal: #14b8a6;
+  --teal-soft: #f0fdfa;
+  --teal-border: #99f6e4;
+  --teal-text: #0f766e;
+  --amber: #f59e0b;
+  --amber-soft: #fffbeb;
+  --amber-text: #d97706;
+  --emerald: #10b981;
+  --emerald-soft: #ecfdf5;
+  --emerald-text: #047857;
+  --rose: #e11d48;
+  --rose-hover: #be123c;
+  --rose-soft: #fff1f2;
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --radius-sm: 10px;
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+button, input {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Header */
+.tt-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.tt-header-inner {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 10px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.tt-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.tt-brand-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--indigo);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px -4px rgba(79, 70, 229, 0.45);
+}
+
+.tt-title-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.tt-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.tt-pill {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--emerald-soft);
+  color: var(--emerald-text);
+  border: 1px solid #a7f3d0;
+}
+
+.tt-subtitle {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.month-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  background: var(--surface-muted);
+  padding: 4px;
+  border-radius: 12px;
+  width: 100%;
+}
+
+.month-btn {
+  min-width: 40px;
+  min-height: 38px;
+  border: 0;
+  background: transparent;
+  border-radius: 9px;
+  color: #475569;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease;
+}
+
+.month-btn:hover {
+  background: #ffffff;
+}
+
+.month-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1e293b;
+  text-align: center;
+  flex: 1;
+}
+
+/* Main Layout (Mobile-First) */
+.tt-main {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 14px 14px calc(36px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.workspace-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.col-log { order: 1; }
+.col-chart { order: 2; }
+.col-entries { order: 3; }
+.col-config { order: 4; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  min-width: 0;
+}
+
+.card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.card-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text);
+}
+
+/* KPI Cards */
+.kpi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.kpi-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.kpi-badge-icon {
+  padding: 6px;
+  border-radius: 9px;
+  display: inline-flex;
+}
+
+.kpi-val-row {
+  margin-top: 8px;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.kpi-val {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.kpi-unit {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.kpi-sub {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.pct-pill {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: #334155;
+}
+
+.progress-track {
+  margin-top: 8px;
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--indigo);
+  transition: width 0.25s ease;
+}
+
+.progress-fill.done {
+  background: var(--emerald);
+}
+
+/* Buttons & Controls */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 10px 14px;
+  min-height: 42px;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+  text-decoration: none;
+}
+
+.btn:active {
+  transform: scale(0.99);
+}
+
+.btn-sm {
+  min-height: 36px;
+  padding: 6px 11px;
+  font-size: 12px;
+  border-radius: 9px;
+}
+
+.btn-primary {
+  background: var(--indigo);
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  background: var(--indigo-hover);
+}
+
+.btn-soft {
+  background: var(--surface-muted);
+  color: #334155;
+}
+
+.btn-soft:hover {
+  background: #e2e8f0;
+}
+
+.btn-teal {
+  background: var(--teal-soft);
+  color: var(--teal-text);
+  border-color: var(--teal-border);
+}
+
+.btn-danger-soft {
+  background: var(--rose-soft);
+  color: var(--rose);
+}
+
+.btn-danger {
+  background: var(--rose);
+  color: #ffffff;
+}
+
+.btn-icon {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #64748b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-icon:hover {
+  background: var(--indigo-soft);
+  color: var(--indigo);
+}
+
+.btn-icon-danger:hover {
+  background: var(--rose-soft);
+  color: var(--rose);
+}
+
+/* Segmented Mode Switch */
+.seg-switch {
+  display: inline-flex;
+  background: var(--surface-muted);
+  padding: 3px;
+  border-radius: 10px;
+  gap: 2px;
+}
+
+.seg-btn {
+  border: 0;
+  background: transparent;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 8px;
+  min-height: 32px;
+}
+
+.seg-btn.active {
+  background: #ffffff;
+  color: var(--text);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+/* Forms (16px font-size prevents iOS Safari auto-zoom) */
+.form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.field-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+  margin-bottom: 5px;
+}
+
+.field-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  font-size: 16px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text);
+  outline: none;
+}
+
+.field-input:focus {
+  border-color: var(--indigo);
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.input-unit-wrap {
+  position: relative;
+}
+
+.input-unit-wrap .field-input {
+  padding-right: 48px;
+}
+
+.input-unit {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-dim);
+  pointer-events: none;
+}
+
+.preset-row {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.preset-btn {
+  border: 0;
+  background: var(--surface-muted);
+  color: #334155;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 7px 11px;
+  min-height: 36px;
+  border-radius: 9px;
+}
+
+.preset-btn:hover {
+  background: var(--indigo-soft);
+  color: var(--indigo-text);
+}
+
+/* Live Timer Bar */
+.timer-bar {
+  background: var(--indigo-soft);
+  border: 1px solid #c7d2fe;
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.timer-readout {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--indigo-text);
+}
+
+/* Config Cards */
+.target-mode-btn {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: #ffffff;
+  text-align: left;
+  color: #475569;
+  min-height: 54px;
+}
+
+.target-mode-btn.active {
+  border-color: var(--indigo);
+  background: var(--indigo-soft);
+  color: var(--indigo-text);
+}
+
+.holiday-chips {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.holiday-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 9px;
+  background: var(--teal-soft);
+  border: 1px solid var(--teal-border);
+  color: var(--teal-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.holiday-chip button {
+  border: 0;
+  background: transparent;
+  color: var(--teal-text);
+  font-size: 15px;
+  line-height: 1;
+  padding: 2px 4px;
+}
+
+.info-box {
+  padding: 11px 12px;
+  border-radius: var(--radius-md);
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  font-size: 12px;
+  color: #475569;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  line-height: 1.45;
+}
+
+/* Chart */
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.legend-line {
+  width: 14px;
+  border-top: 2px dashed var(--amber);
+}
+
+.chart-wrap {
+  position: relative;
+  height: 250px;
+  width: 100%;
+}
+
+.chart-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: pan-y;
+}
+
+.chart-tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: #0f172a;
+  color: #f8fafc;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 11px;
+  line-height: 1.35;
+  white-space: nowrap;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.25);
+  transform: translate(-50%, -115%);
+  z-index: 5;
+}
+
+/* Entries List */
+.entries-list {
+  max-height: 390px;
+  overflow-y: auto;
+}
+
+.entry-row {
+  padding: 11px 0;
+  border-bottom: 1px solid #f1f5f9;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.entry-row:last-child {
+  border-bottom: 0;
+}
+
+.entry-left {
+  min-width: 0;
+  flex: 1;
+}
+
+.entry-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.entry-date {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.dur-badge {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--indigo-soft);
+  color: var(--indigo-text);
+}
+
+.dur-badge.met {
+  background: var(--emerald-soft);
+  color: var(--emerald-text);
+}
+
+.entry-note {
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.entry-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.empty-state {
+  padding: 28px 12px;
+  text-align: center;
+}
+
+.empty-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--surface-muted);
+  color: var(--text-dim);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 10px;
+}
+
+/* Modals */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 430px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  box-shadow: 0 24px 48px rgba(15, 23, 42, 0.22);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+/* Toast */
+.toast-container {
+  position: fixed;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  right: 16px;
+  left: 16px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.toast-item {
+  pointer-events: auto;
+  max-width: 340px;
+  width: fit-content;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 10px 14px;
+  border-radius: 12px;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.25);
+  transition: opacity 0.25s ease;
+}
+
+.toast-item.success { background: #059669; }
+.toast-item.error { background: var(--rose); }
+
+@media (min-width: 640px) {
+  .month-nav {
+    width: auto;
+    min-width: 230px;
+  }
+  .kpi-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .tt-main {
+    padding: 20px 18px 44px;
+    gap: 20px;
+  }
+  .chart-wrap {
+    height: 270px;
+  }
+}
+
+@media (min-width: 920px) {
+  .workspace-grid {
+    grid-template-columns: 5fr 7fr;
+    align-items: start;
+  }
+  .col-log { grid-column: 1; grid-row: 1; order: 0; }
+  .col-config { grid-column: 1; grid-row: 2; order: 0; }
+  .col-chart { grid-column: 2; grid-row: 1; order: 0; }
+  .col-entries { grid-column: 2; grid-row: 2; order: 0; }
+}
+
+  </style>
+</head>
+<body>
+  <time-toast></time-toast>
+  <time-header></time-header>
+
+  <main class="tt-main">
+    <time-kpis></time-kpis>
+
+    <section class="workspace-grid">
+      <div class="col-log"><time-log-form></time-log-form></div>
+      <div class="col-config"><time-config></time-config></div>
+      <div class="col-chart"><time-chart></time-chart></div>
+      <div class="col-entries"><time-entries></time-entries></div>
+    </section>
+  </main>
+
+  <time-edit-modal></time-edit-modal>
+  <time-confirm-modal></time-confirm-modal>
+
+  <script>
+(() => {
+'use strict';
+// --- icons.js ---
+const ICON_PATHS = {
+  clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  chevronLeft: '<path d="m15 18-6-6 6-6"/>',
+  chevronRight: '<path d="m9 18 6-6-6-6"/>',
+  barChart: '<line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/>',
+  hourglass: '<path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/>',
+  checkCircle: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+  plusCircle: '<circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/>',
+  save: '<path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/>',
+  sliders: '<line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/>',
+  info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+  calendarDays: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
+  fileJson: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 12a1 1 0 0 0-1 1v1a1 1 0 0 1-1 1 1 1 0 0 1 1 1v1a1 1 0 0 0 1 1"/><path d="M14 18a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1 1 1 0 0 1-1-1v-1a1 1 0 0 0-1-1"/>',
+  upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>',
+  clipboardList: '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>',
+  pencil: '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>',
+  trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  play: '<polygon points="6 3 20 12 6 21 6 3"/>',
+  pause: '<rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/>',
+  square: '<rect width="18" height="18" x="3" y="3" rx="2"/>'
+};
+
+function icon(name, size = 16, color = 'currentColor') {
+  const body = ICON_PATHS[name] || '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+}
+
+// --- utils.js ---
+function getLocalDateISO(d) {
+  const dt = d || new Date();
+  const y = dt.getFullYear();
+  const m = String(dt.getMonth() + 1).padStart(2, '0');
+  const day = String(dt.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function formatDuration(totalMinutes) {
+  const mins = Math.round(Math.abs(totalMinutes || 0));
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return `${h}h ${String(m).padStart(2, '0')}m`;
+}
+
+function formatShortTick(totalMinutes) {
+  const mins = Math.round(totalMinutes || 0);
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return m === 0 ? `${h}h` : `${h}h ${m}m`;
+}
+
+function formatTimerClock(ms) {
+  const totalSecs = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(totalSecs / 3600);
+  const m = Math.floor((totalSecs % 3600) / 60);
+  const s = totalSecs % 60;
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${pad(h)}:${pad(m)}:${pad(s)}`;
+}
+
+function isWeekendISO(dateISO) {
+  const dt = new Date(`${dateISO}T00:00:00`);
+  const dow = dt.getDay();
+  return dow === 0 || dow === 6;
+}
+
+function getMonthPrefix(year, monthIndex) {
+  return `${year}-${String(monthIndex + 1).padStart(2, '0')}`;
+}
+
+function computeRangeMinutes(startStr, endStr, breakMins) {
+  if (!startStr || !endStr) return 0;
+  const brk = Math.max(0, parseInt(breakMins, 10) || 0);
+  const [sh, sm] = startStr.split(':').map(Number);
+  const [eh, em] = endStr.split(':').map(Number);
+  let diffMins = (eh * 60 + em) - (sh * 60 + sm);
+  if (diffMins < 0) diffMins += 24 * 60;
+  return Math.max(0, diffMins - brk);
+}
+
+// --- store.js ---
+
+const STORAGE_KEY = 'work_hours_tracker_v2';
+const LEGACY_STORAGE_KEY = 'work_hours_tracker_v1';
+const TIMER_KEY = 'work_hours_tracker_timer_v1';
+const IDB_NAME = 'TimeTrackerDB';
+const IDB_STORE = 'app_state';
+
+function openIdb() {
+  return new Promise((resolve, reject) => {
+    if (!('indexedDB' in window)) return reject(new Error('No IndexedDB'));
+    const req = indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(IDB_STORE)) {
+        db.createObjectStore(IDB_STORE);
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function loadLS(key) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch (err) {
+    return null;
+  }
+}
+
+function saveLS(key, val) {
+  try {
+    localStorage.setItem(key, JSON.stringify(val));
+  } catch (err) {
+    // ignore restricted storage
+  }
+}
+
+class TimeStore {
+  constructor() {
+    const now = new Date();
+    this.viewYear = now.getFullYear();
+    this.viewMonth = now.getMonth();
+    this.inputMode = 'direct'; // 'direct' | 'range'
+    this.config = {
+      targetMode: 'fullmonth', // 'fullmonth' | 'monthly'
+      dailyStandardMins: 480,
+      monthlyTargetMins: 9600
+    };
+    this.holidays = [];
+    this.entries = [];
+    this.timer = loadLS(TIMER_KEY) || { running: false, startedAt: null, accumulatedMs: 0 };
+    this.listeners = new Set();
+  }
+
+  subscribe(fn) {
+    this.listeners.add(fn);
+    return () => this.listeners.delete(fn);
+  }
+
+  notify(reason = 'update') {
+    for (const fn of this.listeners) fn(this, reason);
+  }
+
+  async init() {
+    await this.#loadData();
+    try {
+      if (navigator.storage?.persist) {
+        await navigator.storage.persist();
+      }
+    } catch (err) {
+      // ignore
+    }
+    this.notify('init');
+  }
+
+  async #loadData() {
+    let loaded = null;
+    try {
+      const db = await openIdb();
+      loaded = await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const req = tx.objectStore(IDB_STORE).get('state');
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    } catch (err) {
+      // fallback to localStorage
+    }
+
+    if (!loaded) {
+      loaded = loadLS(STORAGE_KEY);
+    }
+
+    if (loaded && typeof loaded === 'object') {
+      this.#applyParsedState(loaded);
+      await this.saveState();
+      return;
+    }
+
+    const legacy = loadLS(LEGACY_STORAGE_KEY);
+    if (legacy && typeof legacy === 'object') {
+      if (Array.isArray(legacy.entries)) {
+        this.entries = legacy.entries.map((e) => ({
+          id: e.id,
+          date: e.date,
+          minutes: Math.round((Number(e.hours) || 0) * 60),
+          note: e.note || ''
+        }));
+      }
+      if (legacy.config) {
+        if (legacy.config.dailyStandard) {
+          this.config.dailyStandardMins = Math.round(Number(legacy.config.dailyStandard) * 60);
+        }
+        if (legacy.config.monthlyTarget) {
+          this.config.monthlyTargetMins = Math.round(Number(legacy.config.monthlyTarget) * 60);
+        }
+      }
+      await this.saveState();
+    }
+  }
+
+  #applyParsedState(parsed) {
+    if (Array.isArray(parsed.entries)) {
+      this.entries = parsed.entries.map((e) => ({
+        ...e,
+        minutes: typeof e.minutes === 'number' ? Math.round(e.minutes) : Math.round((Number(e.hours) || 0) * 60)
+      }));
+    }
+    if (Array.isArray(parsed.holidays)) {
+      this.holidays = parsed.holidays;
+    }
+    if (parsed.config && typeof parsed.config === 'object') {
+      this.config = { ...this.config, ...parsed.config };
+    }
+  }
+
+  async saveState() {
+    const snapshot = {
+      config: this.config,
+      holidays: this.holidays,
+      entries: this.entries
+    };
+    saveLS(STORAGE_KEY, snapshot);
+    try {
+      const db = await openIdb();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(snapshot, 'state');
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    } catch (err) {
+      // localStorage fallback already written
+    }
+  }
+
+  saveTimer() {
+    saveLS(TIMER_KEY, this.timer);
+    this.notify('timer');
+  }
+
+  startTimer() {
+    if (this.timer.running) return;
+    this.timer = {
+      running: true,
+      startedAt: Date.now(),
+      accumulatedMs: this.timer.accumulatedMs || 0
+    };
+    this.saveTimer();
+  }
+
+  pauseTimer() {
+    if (!this.timer.running) return;
+    const elapsed = this.timer.startedAt ? Math.max(0, Date.now() - this.timer.startedAt) : 0;
+    this.timer = {
+      running: false,
+      startedAt: null,
+      accumulatedMs: (this.timer.accumulatedMs || 0) + elapsed
+    };
+    this.saveTimer();
+  }
+
+  getTimerElapsedMs() {
+    const base = this.timer.accumulatedMs || 0;
+    if (!this.timer.running || !this.timer.startedAt) return base;
+    return base + Math.max(0, Date.now() - this.timer.startedAt);
+  }
+
+  resetTimer() {
+    this.timer = { running: false, startedAt: null, accumulatedMs: 0 };
+    this.saveTimer();
+  }
+
+  shiftMonth(delta) {
+    this.viewMonth += delta;
+    if (this.viewMonth < 0) {
+      this.viewMonth = 11;
+      this.viewYear--;
+    } else if (this.viewMonth > 11) {
+      this.viewMonth = 0;
+      this.viewYear++;
+    }
+    this.notify('month');
+  }
+
+  setViewForDate(dateISO) {
+    const [y, m] = String(dateISO || '').split('-').map(Number);
+    if (y && m) {
+      this.viewYear = y;
+      this.viewMonth = m - 1;
+    }
+  }
+
+  setInputMode(mode) {
+    this.inputMode = mode;
+    this.notify('inputMode');
+  }
+
+  async updateConfig(patch) {
+    this.config = { ...this.config, ...patch };
+    await this.saveState();
+    this.notify('config');
+  }
+
+  async addHoliday(hDate) {
+    if (!this.holidays.includes(hDate)) {
+      this.holidays.push(hDate);
+      this.setViewForDate(hDate);
+      await this.saveState();
+      this.notify('holidays');
+    }
+  }
+
+  async removeHoliday(hDate) {
+    this.holidays = this.holidays.filter((d) => d !== hDate);
+    await this.saveState();
+    this.notify('holidays');
+  }
+
+  async addEntry(entry) {
+    this.entries.push(entry);
+    this.setViewForDate(entry.date);
+    await this.saveState();
+    this.notify('entries');
+  }
+
+  async updateEntry(id, patch) {
+    const idx = this.entries.findIndex((item) => item.id === id);
+    if (idx === -1) return false;
+    this.entries[idx] = { ...this.entries[idx], ...patch };
+    await this.saveState();
+    this.notify('entries');
+    return true;
+  }
+
+  async deleteEntry(id) {
+    this.entries = this.entries.filter((item) => item.id !== id);
+    await this.saveState();
+    this.notify('entries');
+  }
+
+  async clearMonthEntries() {
+    const prefix = getMonthPrefix(this.viewYear, this.viewMonth);
+    this.entries = this.entries.filter((e) => !e.date.startsWith(prefix));
+    await this.saveState();
+    this.notify('entries');
+  }
+
+  async loadDemoMonth() {
+    const prefix = getMonthPrefix(this.viewYear, this.viewMonth);
+    const sampleMins = [480, 510, 450, 540, 480, 495, 465, 510];
+    const sampleNotes = [
+      'Sprint planning',
+      'Core feature build',
+      'Bug triage & fixes',
+      'Architecture review',
+      'API integration',
+      'Testing & QA',
+      'Documentation',
+      'Release prep'
+    ];
+    const daysInMonth = new Date(this.viewYear, this.viewMonth + 1, 0).getDate();
+    let added = 0;
+    for (let d = 1; d <= daysInMonth && added < sampleMins.length; d++) {
+      const iso = `${prefix}-${String(d).padStart(2, '0')}`;
+      if (!isWeekendISO(iso) && !this.holidays.includes(iso)) {
+        if (!this.entries.some((e) => e.date === iso)) {
+          this.entries.push({
+            id: `demo_${Date.now()}_${added}`,
+            date: iso,
+            minutes: sampleMins[added],
+            note: sampleNotes[added]
+          });
+        }
+        added++;
+      }
+    }
+    await this.saveState();
+    this.notify('entries');
+  }
+
+  async restoreBackup(parsed) {
+    this.#applyParsedState(parsed);
+    await this.saveState();
+    this.notify('restore');
+  }
+
+  getMonthSummary() {
+    const monthDate = new Date(this.viewYear, this.viewMonth, 1);
+    const monthLabel = monthDate.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+    const monthShort = monthDate.toLocaleString('en-US', { month: 'short' });
+    const daysInMonth = new Date(this.viewYear, this.viewMonth + 1, 0).getDate();
+    const prefix = getMonthPrefix(this.viewYear, this.viewMonth);
+
+    const monthEntries = this.entries
+      .filter((e) => e.date && e.date.startsWith(prefix))
+      .sort((a, b) => b.date.localeCompare(a.date));
+
+    const holidaySet = new Set(this.holidays);
+    const dailyStdMins = Math.max(15, this.config.dailyStandardMins || 480);
+
+    const loggedByDate = {};
+    let totalLoggedMins = 0;
+    monthEntries.forEach((e) => {
+      const m = Math.round(e.minutes || 0);
+      totalLoggedMins += m;
+      loggedByDate[e.date] = (loggedByDate[e.date] || 0) + m;
+    });
+
+    const loggedDaysCount = Object.keys(loggedByDate).length;
+    const monthlyAvgMins = loggedDaysCount > 0 ? Math.round(totalLoggedMins / loggedDaysCount) : 0;
+
+    let autoFilledOffMins = 0;
+    let offDaysCount = 0;
+    let totalCreditedMins = 0;
+    let remainingOpenWorkdaysFromToday = 0;
+    const todayISO = getLocalDateISO();
+    const dayChartData = {};
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const iso = `${prefix}-${String(d).padStart(2, '0')}`;
+      const isOff = isWeekendISO(iso) || holidaySet.has(iso);
+      const logged = loggedByDate[iso] || 0;
+
+      if (isOff) {
+        offDaysCount++;
+        const creditedForDay = Math.max(logged, dailyStdMins);
+        autoFilledOffMins += Math.max(0, creditedForDay - logged);
+        totalCreditedMins += creditedForDay;
+        dayChartData[d] = { mins: creditedForDay, kind: logged >= dailyStdMins ? 'work' : 'off' };
+      } else {
+        totalCreditedMins += logged;
+        dayChartData[d] = { mins: logged, kind: logged > 0 ? 'work' : 'empty' };
+        if (iso >= todayISO && logged === 0) {
+          remainingOpenWorkdaysFromToday++;
+        }
+      }
+    }
+
+    const monthlyTargetMins = this.config.targetMode === 'fullmonth'
+      ? dailyStdMins * daysInMonth
+      : Math.max(60, this.config.monthlyTargetMins || 9600);
+    const remainingMins = monthlyTargetMins - totalCreditedMins;
+    const pct = monthlyTargetMins > 0 ? Math.min(100, Math.round((totalCreditedMins / monthlyTargetMins) * 100)) : 0;
+
+    return {
+      prefix,
+      monthLabel,
+      monthShort,
+      daysInMonth,
+      monthEntries,
+      loggedByDate,
+      totalLoggedMins,
+      loggedDaysCount,
+      monthlyAvgMins,
+      autoFilledOffMins,
+      offDaysCount,
+      totalCreditedMins,
+      remainingOpenWorkdaysFromToday,
+      dailyStdMins,
+      monthlyTargetMins,
+      remainingMins,
+      pct,
+      dayChartData,
+      monthHolidays: this.holidays.filter((h) => h.startsWith(prefix)).sort()
+    };
+  }
+}
+
+const store = new TimeStore();
+
+// --- components/time-toast.js ---
+class TimeToast extends HTMLElement {
+  connectedCallback() {
+    this.className = 'toast-container';
+  }
+
+  show(message, type = 'success') {
+    const el = document.createElement('div');
+    el.className = `toast-item ${type}`;
+    el.textContent = message;
+    this.appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = '0';
+      setTimeout(() => el.remove(), 260);
+    }, 2600);
+  }
+}
+
+customElements.define('time-toast', TimeToast);
+
+// --- components/time-header.js ---
+
+class TimeHeader extends HTMLElement {
+  connectedCallback() {
+    this.unsub = store.subscribe(() => this.updateMonthLabel());
+    this.render();
+    this.updateMonthLabel();
+  }
+
+  disconnectedCallback() {
+    if (this.unsub) this.unsub();
+  }
+
+  render() {
+    const isPwa = window.location.protocol !== 'file:' && 'serviceWorker' in navigator;
+    this.innerHTML = `
+      <header class="tt-header">
+        <div class="tt-header-inner">
+          <div class="tt-brand">
+            <div class="tt-brand-icon">${icon('clock', 20, '#ffffff')}</div>
+            <div style="min-width:0">
+              <div class="tt-title-row">
+                <h1 class="tt-title">Work Hours Tracker</h1>
+                <span id="ttNetPill" class="tt-pill">${navigator.onLine ? (isPwa ? 'On-Device PWA' : 'On-Device') : 'Offline Mode'}</span>
+              </div>
+              <p class="tt-subtitle">Exact hours &amp; mins · Weekends &amp; holidays auto-filled</p>
+            </div>
+          </div>
+
+          <div class="month-nav">
+            <button id="prevMonthBtn" type="button" class="month-btn" aria-label="Previous month">
+              ${icon('chevronLeft', 18)}
+            </button>
+            <span id="currentMonthLabel" class="month-label"></span>
+            <button id="nextMonthBtn" type="button" class="month-btn" aria-label="Next month">
+              ${icon('chevronRight', 18)}
+            </button>
+          </div>
+        </div>
+      </header>
+    `;
+
+    this.querySelector('#prevMonthBtn').addEventListener('click', () => store.shiftMonth(-1));
+    this.querySelector('#nextMonthBtn').addEventListener('click', () => store.shiftMonth(1));
+
+    const updateNet = () => {
+      const pill = this.querySelector('#ttNetPill');
+      if (!pill) return;
+      pill.textContent = navigator.onLine ? (isPwa ? 'On-Device PWA' : 'On-Device') : 'Offline Mode';
+    };
+    window.addEventListener('online', updateNet);
+    window.addEventListener('offline', updateNet);
+  }
+
+  updateMonthLabel() {
+    const el = this.querySelector('#currentMonthLabel');
+    if (el) el.textContent = store.getMonthSummary().monthLabel;
+  }
+}
+
+customElements.define('time-header', TimeHeader);
+
+// --- components/time-kpis.js ---
+
+class TimeKpis extends HTMLElement {
+  connectedCallback() {
+    this.unsub = store.subscribe(() => this.render());
+    this.render();
+  }
+
+  disconnectedCallback() {
+    if (this.unsub) this.unsub();
+  }
+
+  render() {
+    const s = store.getMonthSummary();
+
+    let avgSub = 'Across 0 logged workdays';
+    if (s.loggedDaysCount > 0) {
+      const diff = s.monthlyAvgMins - s.dailyStdMins;
+      const sign = diff >= 0 ? '+' : '-';
+      avgSub = `${s.loggedDaysCount} workday${s.loggedDaysCount === 1 ? '' : 's'} (${sign}${formatDuration(Math.abs(diff))} vs ${formatDuration(s.dailyStdMins)} std)`;
+    }
+
+    let remVal = '0h 00m';
+    let remColor = 'var(--text)';
+    let remUnit = 'left';
+    let remSub = `Target: ${formatDuration(s.monthlyTargetMins)}`;
+
+    if (s.remainingMins > 0) {
+      remVal = formatDuration(s.remainingMins);
+      if (s.remainingOpenWorkdaysFromToday > 0) {
+        const pace = Math.round(s.remainingMins / s.remainingOpenWorkdaysFromToday);
+        remSub = `Target: ${formatDuration(s.monthlyTargetMins)} · Pace: ${formatDuration(pace)}/day (${s.remainingOpenWorkdaysFromToday} workdays left)`;
+      }
+    } else {
+      const extra = Math.abs(s.remainingMins);
+      remVal = extra > 0 ? `+${formatDuration(extra)}` : '0h 00m';
+      remColor = 'var(--emerald-text)';
+      remUnit = extra > 0 ? 'over target' : 'target met!';
+      remSub = `Completed ${formatDuration(s.monthlyTargetMins)} monthly target`;
+    }
+
+    this.innerHTML = `
+      <section class="kpi-grid">
+        <div class="card">
+          <div class="kpi-top">
+            <span class="kpi-label">Monthly Average</span>
+            <span class="kpi-badge-icon" style="background:var(--indigo-soft);color:var(--indigo);">${icon('barChart', 16)}</span>
+          </div>
+          <div class="kpi-val-row">
+            <span class="kpi-val tabular">${formatDuration(s.monthlyAvgMins)}</span>
+            <span class="kpi-unit">/ day</span>
+          </div>
+          <p class="kpi-sub">${avgSub}</p>
+        </div>
+
+        <div class="card">
+          <div class="kpi-top">
+            <span class="kpi-label">Remaining to Target</span>
+            <span class="kpi-badge-icon" style="background:var(--amber-soft);color:var(--amber-text);">${icon('hourglass', 16)}</span>
+          </div>
+          <div class="kpi-val-row">
+            <span class="kpi-val tabular" style="color:${remColor};">${remVal}</span>
+            <span class="kpi-unit">${remUnit}</span>
+          </div>
+          <p class="kpi-sub">${remSub}</p>
+        </div>
+
+        <div class="card">
+          <div class="kpi-top">
+            <span class="kpi-label">Filled (Work + Off Days)</span>
+            <span class="kpi-badge-icon" style="background:var(--emerald-soft);color:var(--emerald-text);">${icon('checkCircle', 16)}</span>
+          </div>
+          <div class="kpi-val-row">
+            <span class="kpi-val tabular">${formatDuration(s.totalCreditedMins)}</span>
+            <span class="pct-pill tabular">${s.pct}%</span>
+          </div>
+          <p class="kpi-sub">${formatDuration(s.totalLoggedMins)} logged + ${formatDuration(s.autoFilledOffMins)} auto-filled (${s.offDaysCount} off days)</p>
+          <div class="progress-track">
+            <div class="progress-fill ${s.pct >= 100 ? 'done' : ''}" style="width:${s.pct}%"></div>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+}
+
+customElements.define('time-kpis', TimeKpis);
+
+// --- components/time-log-form.js ---
+
+class TimeLogForm extends HTMLElement {
+  connectedCallback() {
+    this.render();
+    this.unsub = store.subscribe((_, reason) => {
+      if (reason === 'inputMode' || reason === 'timer') this.syncUI();
+    });
+    this.timerInterval = setInterval(() => this.updateTimerReadout(), 1000);
+    this.syncUI();
+  }
+
+  disconnectedCallback() {
+    if (this.unsub) this.unsub();
+    if (this.timerInterval) clearInterval(this.timerInterval);
+  }
+
+  render() {
+    const today = getLocalDateISO();
+    this.innerHTML = `
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">
+            <span style="color:var(--indigo);display:inline-flex;">${icon('plusCircle', 17)}</span>
+            <span>Log Daily Work Hours</span>
+          </h2>
+          <div class="seg-switch">
+            <button id="modeDirectBtn" type="button" class="seg-btn active">Hrs &amp; Mins</button>
+            <button id="modeRangeBtn" type="button" class="seg-btn">Start / End</button>
+          </div>
+        </div>
+
+        <!-- Mobile-friendly Live Shift Timer (persists even if browser closes) -->
+        <div class="timer-bar">
+          <div>
+            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--indigo-text);">Live Shift Timer</div>
+            <div id="timerReadout" class="timer-readout tabular">00:00:00</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button id="timerToggleBtn" type="button" class="btn btn-sm btn-primary">${icon('play', 13)}<span>Start</span></button>
+            <button id="timerFinishBtn" type="button" class="btn btn-sm btn-soft hidden">${icon('square', 12)}<span>Use Time</span></button>
+            <button id="timerResetBtn" type="button" class="btn btn-sm btn-soft hidden">Reset</button>
+          </div>
+        </div>
+
+        <form id="logForm" class="form-stack">
+          <div>
+            <label for="entryDate" class="field-label">Date</label>
+            <input id="entryDate" type="date" required value="${today}" class="field-input" />
+          </div>
+
+          <div id="directHoursGroup">
+            <label class="field-label">Time Worked</label>
+            <div class="grid-2">
+              <div class="input-unit-wrap">
+                <input id="entryHrs" type="number" inputmode="numeric" min="0" max="24" step="1" placeholder="8" class="field-input tabular" />
+                <span class="input-unit">hrs</span>
+              </div>
+              <div class="input-unit-wrap">
+                <input id="entryMins" type="number" inputmode="numeric" min="0" max="59" step="1" placeholder="0" class="field-input tabular" />
+                <span class="input-unit">mins</span>
+              </div>
+            </div>
+            <div class="preset-row">
+              <button type="button" data-hrs="4" data-mins="0" class="preset-btn">4h</button>
+              <button type="button" data-hrs="6" data-mins="0" class="preset-btn">6h</button>
+              <button type="button" data-hrs="7" data-mins="30" class="preset-btn">7h 30m</button>
+              <button type="button" data-hrs="8" data-mins="0" class="preset-btn">8h</button>
+              <button type="button" data-hrs="8" data-mins="30" class="preset-btn">8h 30m</button>
+              <button type="button" data-hrs="9" data-mins="0" class="preset-btn">9h</button>
+            </div>
+          </div>
+
+          <div id="rangeHoursGroup" class="hidden form-stack">
+            <div class="grid-2">
+              <div>
+                <label for="entryStart" class="field-label">Start Time</label>
+                <input id="entryStart" type="time" value="09:00" class="field-input" />
+              </div>
+              <div>
+                <label for="entryEnd" class="field-label">End Time</label>
+                <input id="entryEnd" type="time" value="17:30" class="field-input" />
+              </div>
+            </div>
+            <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px;">
+              <div style="flex:1;">
+                <label for="entryBreak" class="field-label">Break (minutes)</label>
+                <input id="entryBreak" type="number" inputmode="numeric" min="0" max="480" step="5" value="30" class="field-input tabular" />
+              </div>
+              <div style="padding-bottom:10px;font-size:12px;font-weight:600;color:#475569;">
+                Calculated: <span id="rangePreview" class="tabular" style="color:var(--indigo);">8h 00m</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label for="entryNote" class="field-label">Note / Tag (optional)</label>
+            <input id="entryNote" type="text" maxlength="100" placeholder="e.g., Client sprint, code review" class="field-input" />
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%;">
+            ${icon('save', 16)}
+            <span>Add Work Hours</span>
+          </button>
+        </form>
+      </div>
+    `;
+
+    this.querySelector('#modeDirectBtn').addEventListener('click', () => store.setInputMode('direct'));
+    this.querySelector('#modeRangeBtn').addEventListener('click', () => store.setInputMode('range'));
+
+    ['#entryStart', '#entryEnd', '#entryBreak'].forEach((sel) => {
+      this.querySelector(sel).addEventListener('input', () => this.updateRangePreview());
+    });
+
+    this.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        store.setInputMode('direct');
+        this.querySelector('#entryHrs').value = btn.dataset.hrs;
+        this.querySelector('#entryMins').value = btn.dataset.mins;
+      });
+    });
+
+    this.querySelector('#timerToggleBtn').addEventListener('click', () => {
+      if (store.timer.running) {
+        store.pauseTimer();
+      } else {
+        store.startTimer();
+      }
+    });
+
+    this.querySelector('#timerFinishBtn').addEventListener('click', () => {
+      if (store.timer.running) store.pauseTimer();
+      const mins = Math.max(1, Math.round(store.getTimerElapsedMs() / 60000));
+      store.setInputMode('direct');
+      this.querySelector('#entryDate').value = getLocalDateISO();
+      this.querySelector('#entryHrs').value = Math.floor(mins / 60);
+      this.querySelector('#entryMins').value = mins % 60;
+      store.resetTimer();
+      this.toast(`Timer filled ${formatDuration(mins)} into form — tap Add Work Hours to save.`, 'success');
+    });
+
+    this.querySelector('#timerResetBtn').addEventListener('click', () => {
+      store.resetTimer();
+      this.toast('Timer reset.', 'info');
+    });
+
+    this.querySelector('#logForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const dateVal = this.querySelector('#entryDate').value;
+      if (!dateVal) {
+        this.toast('Please select a date.', 'error');
+        return;
+      }
+
+      let totalMins = 0;
+      if (store.inputMode === 'direct') {
+        const h = parseInt(this.querySelector('#entryHrs').value || '0', 10);
+        const m = parseInt(this.querySelector('#entryMins').value || '0', 10);
+        if (Number.isNaN(h) || Number.isNaN(m) || h < 0 || m < 0 || m > 59) {
+          this.toast('Enter valid hours (0–24) and minutes (0–59).', 'error');
+          return;
+        }
+        totalMins = h * 60 + m;
+      } else {
+        totalMins = computeRangeMinutes(
+          this.querySelector('#entryStart').value,
+          this.querySelector('#entryEnd').value,
+          this.querySelector('#entryBreak').value
+        );
+      }
+
+      if (totalMins <= 0 || totalMins > 1440) {
+        this.toast('Total time must be between 1 min and 24h 00m.', 'error');
+        return;
+      }
+
+      const noteVal = this.querySelector('#entryNote').value.trim();
+      await store.addEntry({
+        id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        date: dateVal,
+        minutes: totalMins,
+        note: noteVal
+      });
+
+      this.querySelector('#entryHrs').value = '';
+      this.querySelector('#entryMins').value = '';
+      this.querySelector('#entryNote').value = '';
+      this.toast(`Logged ${formatDuration(totalMins)} for ${dateVal}`, 'success');
+    });
+  }
+
+  updateRangePreview() {
+    const mins = computeRangeMinutes(
+      this.querySelector('#entryStart').value,
+      this.querySelector('#entryEnd').value,
+      this.querySelector('#entryBreak').value
+    );
+    this.querySelector('#rangePreview').textContent = formatDuration(mins);
+  }
+
+  updateTimerReadout() {
+    const readout = this.querySelector('#timerReadout');
+    if (readout) readout.textContent = formatTimerClock(store.getTimerElapsedMs());
+  }
+
+  syncUI() {
+    const isDirect = store.inputMode === 'direct';
+    this.querySelector('#modeDirectBtn').classList.toggle('active', isDirect);
+    this.querySelector('#modeRangeBtn').classList.toggle('active', !isDirect);
+    this.querySelector('#directHoursGroup').classList.toggle('hidden', !isDirect);
+    this.querySelector('#rangeHoursGroup').classList.toggle('hidden', isDirect);
+    if (!isDirect) this.updateRangePreview();
+
+    this.updateTimerReadout();
+    const toggleBtn = this.querySelector('#timerToggleBtn');
+    const finishBtn = this.querySelector('#timerFinishBtn');
+    const resetBtn = this.querySelector('#timerResetBtn');
+    const hasElapsed = store.getTimerElapsedMs() > 0 || store.timer.running;
+
+    toggleBtn.innerHTML = store.timer.running
+      ? `${icon('pause', 13)}<span>Pause</span>`
+      : `${icon('play', 13)}<span>${hasElapsed ? 'Resume' : 'Start'}</span>`;
+    finishBtn.classList.toggle('hidden', !hasElapsed);
+    resetBtn.classList.toggle('hidden', !hasElapsed);
+  }
+
+  toast(message, type = 'success') {
+    this.dispatchEvent(new CustomEvent('time:toast', { bubbles: true, detail: { message, type } }));
+  }
+}
+
+customElements.define('time-log-form', TimeLogForm);
+
+// --- components/time-config.js ---
+
+class TimeConfig extends HTMLElement {
+  connectedCallback() {
+    this.render();
+    this.unsub = store.subscribe(() => this.syncUI());
+    this.syncUI();
+  }
+
+  disconnectedCallback() {
+    if (this.unsub) this.unsub();
+  }
+
+  render() {
+    const today = getLocalDateISO();
+    this.innerHTML = `
+      <div class="card form-stack">
+        <div class="card-head" style="margin-bottom:4px;">
+          <h2 class="card-title">
+            <span style="color:var(--indigo);display:inline-flex;">${icon('sliders', 17)}</span>
+            <span>Standard Hours &amp; Holidays</span>
+          </h2>
+          <span style="font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--indigo-soft);color:var(--indigo-text);">Configurable</span>
+        </div>
+
+        <div>
+          <label class="field-label">Monthly Target Mode</label>
+          <div class="grid-2">
+            <button id="targetModeFull" type="button" class="target-mode-btn">
+              <div style="font-size:12px;font-weight:700;">All Days × Std</div>
+              <div style="font-size:11px;opacity:0.8;">Full month standard</div>
+            </button>
+            <button id="targetModeFixed" type="button" class="target-mode-btn">
+              <div style="font-size:12px;font-weight:700;">Fixed Monthly</div>
+              <div style="font-size:11px;opacity:0.8;">Set exact target</div>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label">Daily Standard (auto-filled for weekends &amp; holidays)</label>
+          <div class="grid-2">
+            <div class="input-unit-wrap">
+              <input id="cfgDailyHrs" type="number" inputmode="numeric" min="0" max="24" step="1" class="field-input tabular" />
+              <span class="input-unit">hrs</span>
+            </div>
+            <div class="input-unit-wrap">
+              <input id="cfgDailyMins" type="number" inputmode="numeric" min="0" max="59" step="1" class="field-input tabular" />
+              <span class="input-unit">mins</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="cfgMonthlyWrap" class="hidden">
+          <label class="field-label">Fixed Monthly Target</label>
+          <div class="grid-2">
+            <div class="input-unit-wrap">
+              <input id="cfgMonthlyHrs" type="number" inputmode="numeric" min="1" max="744" step="1" class="field-input tabular" />
+              <span class="input-unit">hrs</span>
+            </div>
+            <div class="input-unit-wrap">
+              <input id="cfgMonthlyMins" type="number" inputmode="numeric" min="0" max="59" step="1" class="field-input tabular" />
+              <span class="input-unit">mins</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="padding-top:8px;border-top:1px solid #f1f5f9;">
+          <label for="holidayDateInput" class="field-label">Mark Holidays (auto-filled like weekends)</label>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input id="holidayDateInput" type="date" value="${today}" class="field-input" style="flex:1;" />
+            <button id="addHolidayBtn" type="button" class="btn btn-teal" style="white-space:nowrap;">+ Holiday</button>
+          </div>
+          <div id="holidaysList" class="holiday-chips"></div>
+        </div>
+
+        <div class="info-box">
+          <span style="color:var(--indigo);display:inline-flex;flex-shrink:0;margin-top:1px;">${icon('info', 16)}</span>
+          <div id="cfgSummaryText"></div>
+        </div>
+      </div>
+    `;
+
+    this.querySelector('#targetModeFull').addEventListener('click', () => store.updateConfig({ targetMode: 'fullmonth' }));
+    this.querySelector('#targetModeFixed').addEventListener('click', () => store.updateConfig({ targetMode: 'monthly' }));
+
+    const updateDaily = () => {
+      const h = Math.max(0, Math.min(24, parseInt(this.querySelector('#cfgDailyHrs').value || '0', 10)));
+      const m = Math.max(0, Math.min(59, parseInt(this.querySelector('#cfgDailyMins').value || '0', 10)));
+      const total = h * 60 + m;
+      if (total >= 15 && total <= 1440) store.updateConfig({ dailyStandardMins: total });
+    };
+
+    const updateMonthly = () => {
+      const h = Math.max(1, Math.min(744, parseInt(this.querySelector('#cfgMonthlyHrs').value || '0', 10)));
+      const m = Math.max(0, Math.min(59, parseInt(this.querySelector('#cfgMonthlyMins').value || '0', 10)));
+      const total = h * 60 + m;
+      if (total >= 60) store.updateConfig({ monthlyTargetMins: total });
+    };
+
+    this.querySelector('#cfgDailyHrs').addEventListener('input', updateDaily);
+    this.querySelector('#cfgDailyMins').addEventListener('input', updateDaily);
+    this.querySelector('#cfgMonthlyHrs').addEventListener('input', updateMonthly);
+    this.querySelector('#cfgMonthlyMins').addEventListener('input', updateMonthly);
+
+    this.querySelector('#addHolidayBtn').addEventListener('click', async () => {
+      const hDate = this.querySelector('#holidayDateInput').value;
+      if (!hDate) {
+        this.toast('Pick a holiday date first.', 'error');
+        return;
+      }
+      if (isWeekendISO(hDate)) {
+        this.toast('Weekends are already automatically filled.', 'info');
+        return;
+      }
+      if (store.holidays.includes(hDate)) {
+        this.toast('That date is already marked as a holiday.', 'info');
+        return;
+      }
+      await store.addHoliday(hDate);
+      this.toast(`Marked ${hDate} as a holiday (auto-filled).`, 'success');
+    });
+
+    this.querySelector('#holidaysList').addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-holiday]');
+      if (!btn) return;
+      const hDate = btn.dataset.holiday;
+      await store.removeHoliday(hDate);
+      this.toast(`Removed holiday ${hDate}.`, 'info');
+    });
+  }
+
+  syncUI() {
+    const s = store.getMonthSummary();
+    const dailyHrsEl = this.querySelector('#cfgDailyHrs');
+    const dailyMinsEl = this.querySelector('#cfgDailyMins');
+    const monHrsEl = this.querySelector('#cfgMonthlyHrs');
+    const monMinsEl = this.querySelector('#cfgMonthlyMins');
+
+    if (document.activeElement !== dailyHrsEl) dailyHrsEl.value = Math.floor(s.dailyStdMins / 60);
+    if (document.activeElement !== dailyMinsEl) dailyMinsEl.value = s.dailyStdMins % 60;
+    if (document.activeElement !== monHrsEl) monHrsEl.value = Math.floor(store.config.monthlyTargetMins / 60);
+    if (document.activeElement !== monMinsEl) monMinsEl.value = store.config.monthlyTargetMins % 60;
+
+    const isFull = store.config.targetMode === 'fullmonth';
+    this.querySelector('#targetModeFull').classList.toggle('active', isFull);
+    this.querySelector('#targetModeFixed').classList.toggle('active', !isFull);
+    this.querySelector('#cfgMonthlyWrap').classList.toggle('hidden', isFull);
+
+    const summaryEl = this.querySelector('#cfgSummaryText');
+    if (isFull) {
+      const workdays = s.daysInMonth - s.offDaysCount;
+      summaryEl.textContent = `${s.daysInMonth} days × ${formatDuration(s.dailyStdMins)} = ${formatDuration(s.monthlyTargetMins)} total (${s.offDaysCount} weekends/holidays auto-filled = ${formatDuration(s.offDaysCount * s.dailyStdMins)}, ${workdays} workdays).`;
+    } else {
+      summaryEl.textContent = `Fixed target of ${formatDuration(s.monthlyTargetMins)}. ${s.offDaysCount} weekends/holidays auto-fill ${formatDuration(s.dailyStdMins)}/day toward this target.`;
+    }
+
+    const list = this.querySelector('#holidaysList');
+    list.innerHTML = '';
+    if (s.monthHolidays.length === 0) {
+      const hint = document.createElement('span');
+      hint.style.fontSize = '11px';
+      hint.style.color = 'var(--text-dim)';
+      hint.textContent = 'No custom holidays marked this month (weekends are already auto-filled).';
+      list.appendChild(hint);
+    } else {
+      s.monthHolidays.forEach((hDate) => {
+        const chip = document.createElement('span');
+        chip.className = 'holiday-chip';
+        const dObj = new Date(`${hDate}T00:00:00`);
+        const lbl = document.createElement('span');
+        lbl.textContent = dObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        const rm = document.createElement('button');
+        rm.type = 'button';
+        rm.dataset.holiday = hDate;
+        rm.setAttribute('aria-label', `Remove holiday ${hDate}`);
+        rm.textContent = '×';
+        chip.appendChild(lbl);
+        chip.appendChild(rm);
+        list.appendChild(chip);
+      });
+    }
+  }
+
+  toast(message, type = 'info') {
+    this.dispatchEvent(new CustomEvent('time:toast', { bubbles: true, detail: { message, type } }));
+  }
+}
+
+customElements.define('time-config', TimeConfig);
+
+// --- components/time-chart.js ---
+
+class TimeChart extends HTMLElement {
+  connectedCallback() {
+    this.barsMeta = [];
+    this.hoverIdx = -1;
+    this.renderShell();
+    this.unsub = store.subscribe(() => this.draw());
+    this.onResize = () => this.draw();
+    window.addEventListener('resize', this.onResize);
+    this.draw();
+  }
+
+  disconnectedCallback() {
+    if (this.unsub) this.unsub();
+    window.removeEventListener('resize', this.onResize);
+  }
+
+  renderShell() {
+    this.innerHTML = `
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Daily Hours vs. Standard</h2>
+            <p id="chartSubtitle" style="margin:3px 0 0;font-size:12px;color:var(--text-muted);"></p>
+          </div>
+          <div class="chart-legend">
+            <span class="legend-item"><span class="legend-swatch" style="background:var(--indigo);"></span>Logged</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:var(--teal);"></span>Weekend / Holiday</span>
+            <span class="legend-item"><span class="legend-line"></span>Daily Std</span>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="hoursCanvas" class="chart-canvas"></canvas>
+          <div id="chartTip" class="chart-tooltip hidden"></div>
+        </div>
+      </div>
+    `;
+
+    const canvas = this.querySelector('#hoursCanvas');
+    const handlePointer = (clientX) => {
+      if (!this.barsMeta.length) return;
+      const rect = canvas.getBoundingClientRect();
+      const relX = clientX - rect.left;
+      let best = -1;
+      let bestDist = Infinity;
+      this.barsMeta.forEach((b, i) => {
+        const d = Math.abs(b.cx - relX);
+        if (d < bestDist) {
+          bestDist = d;
+          best = i;
+        }
+      });
+      if (best !== -1 && bestDist <= Math.max(16, bWidth(this.barsMeta))) {
+        this.hoverIdx = best;
+        const bar = this.barsMeta[best];
+        const tip = this.querySelector('#chartTip');
+        tip.textContent = `${bar.title} · ${bar.detail}`;
+        tip.style.left = `${Math.max(64, Math.min(bar.canvasW - 64, bar.cx))}px`;
+        tip.style.top = `${Math.max(28, bar.topY)}px`;
+        tip.classList.remove('hidden');
+      } else {
+        this.hoverIdx = -1;
+        this.querySelector('#chartTip').classList.add('hidden');
+      }
+      this.drawCanvas();
+    };
+
+    const bWidth = (bars) => (bars.length > 1 ? Math.abs(bars[1].cx - bars[0].cx) * 0.7 : 20);
+
+    canvas.addEventListener('pointermove', (e) => handlePointer(e.clientX));
+    canvas.addEventListener('pointerdown', (e) => handlePointer(e.clientX));
+    canvas.addEventListener('pointerleave', () => {
+      this.hoverIdx = -1;
+      this.querySelector('#chartTip').classList.add('hidden');
+      this.drawCanvas();
+    });
+  }
+
+  draw() {
+    this.hoverIdx = -1;
+    this.querySelector('#chartTip')?.classList.add('hidden');
+    const s = store.getMonthSummary();
+    const sub = this.querySelector('#chartSubtitle');
+    if (sub) sub.textContent = `Daily work & auto-filled off days in ${s.monthLabel}`;
+    this.drawCanvas();
+  }
+
+  drawCanvas() {
+    const canvas = this.querySelector('#hoursCanvas');
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(260, Math.floor(rect.width || 560));
+    const h = Math.max(200, Math.floor(rect.height || 250));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const s = store.getMonthSummary();
+    const pad = { top: 18, right: 12, bottom: 28, left: 42 };
+    const plotW = w - pad.left - pad.right;
+    const plotH = h - pad.top - pad.bottom;
+
+    let maxHrs = Math.max(10, s.dailyStdMins / 60 + 2);
+    for (let d = 1; d <= s.daysInMonth; d++) {
+      const info = s.dayChartData[d];
+      if (info && info.mins / 60 > maxHrs) maxHrs = Math.ceil(info.mins / 60) + 1;
+    }
+
+    // Y gridlines
+    ctx.font = '11px system-ui, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    const stepHrs = maxHrs > 14 ? 4 : 2;
+    for (let v = 0; v <= maxHrs; v += stepHrs) {
+      const y = pad.top + plotH * (1 - v / maxHrs);
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.9)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(pad.left, y);
+      ctx.lineTo(w - pad.right, y);
+      ctx.stroke();
+
+      ctx.fillStyle = '#64748b';
+      ctx.fillText(formatShortTick(v * 60), pad.left - 6, y);
+    }
+
+    // Bars
+    const slotW = plotW / s.daysInMonth;
+    const barW = Math.max(4, Math.min(18, slotW * 0.68));
+    const barsMeta = [];
+
+    for (let d = 1; d <= s.daysInMonth; d++) {
+      const info = s.dayChartData[d] || { mins: 0, kind: 'empty' };
+      const hrs = info.mins / 60;
+      const barH = Math.max(info.mins > 0 ? 3 : 2, (hrs / maxHrs) * plotH);
+      const cx = pad.left + (d - 0.5) * slotW;
+      const x = cx - barW / 2;
+      const y = pad.top + plotH - barH;
+
+      let fill = 'rgba(203, 213, 225, 0.45)';
+      if (info.kind === 'off') {
+        fill = 'rgba(20, 184, 166, 0.78)';
+      } else if (info.mins >= s.dailyStdMins) {
+        fill = 'rgba(79, 70, 229, 0.9)';
+      } else if (info.mins > 0) {
+        fill = 'rgba(99, 102, 241, 0.58)';
+      }
+
+      ctx.fillStyle = fill;
+      const r = Math.min(4, barW / 2);
+      ctx.beginPath();
+      ctx.moveTo(x, pad.top + plotH);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.lineTo(x + barW - r, y);
+      ctx.quadraticCurveTo(x + barW, y, x + barW, y + r);
+      ctx.lineTo(x + barW, pad.top + plotH);
+      ctx.closePath();
+      ctx.fill();
+
+      if (this.hoverIdx === d - 1) {
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+
+      // X ticks (every day on wide screens, skipping penultimate step if right next to month end)
+      const labelStep = plotW < 360 ? 5 : plotW < 520 ? 2 : 1;
+      const showTick = d === 1 || d === s.daysInMonth || (d % labelStep === 0 && (s.daysInMonth - d) >= Math.ceil(labelStep / 2));
+      if (showTick) {
+        ctx.fillStyle = '#64748b';
+        ctx.font = '10px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(String(d), cx, pad.top + plotH + 7);
+      }
+
+      barsMeta.push({
+        cx,
+        topY: y,
+        canvasW: w,
+        title: `${s.monthShort} ${d}, ${store.viewYear}`,
+        detail: `${formatDuration(info.mins)}${info.kind === 'off' ? ' (Off day)' : ''}`
+      });
+    }
+    this.barsMeta = barsMeta;
+
+    // Daily standard dashed line
+    const stdY = pad.top + plotH * (1 - (s.dailyStdMins / 60) / maxHrs);
+    ctx.save();
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath();
+    ctx.moveTo(pad.left, stdY);
+    ctx.lineTo(w - pad.right, stdY);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+customElements.define('time-chart', TimeChart);
+
+// --- components/time-entries.js ---
+
+class TimeEntries extends HTMLElement {
+  connectedCallback() {
+    this.renderShell();
+    this.unsub = store.subscribe(() => this.renderList());
+    this.renderList();
+  }
+
+  disconnectedCallback() {
+    if (this.unsub) this.unsub();
+  }
+
+  renderShell() {
+    this.innerHTML = `
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">
+            <span style="color:var(--indigo);display:inline-flex;">${icon('calendarDays', 17)}</span>
+            <span>Logged Entries</span>
+            <span id="entriesCountBadge" style="font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--surface-muted);color:#475569;" class="tabular">0</span>
+          </h2>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button id="exportCsvBtn" type="button" class="btn btn-sm btn-soft">${icon('download', 14)}<span>CSV</span></button>
+            <button id="exportJsonBtn" type="button" class="btn btn-sm btn-soft">${icon('fileJson', 14)}<span>Backup</span></button>
+            <label for="importJsonInput" class="btn btn-sm btn-soft" style="cursor:pointer;">
+              ${icon('upload', 14)}<span>Restore</span>
+              <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+            <button id="clearMonthBtn" type="button" class="btn btn-sm btn-danger-soft">Clear Month</button>
+          </div>
+        </div>
+
+        <div id="entriesList" class="entries-list"></div>
+
+        <div id="emptyState" class="empty-state hidden">
+          <div class="empty-icon">${icon('clipboardList', 20)}</div>
+          <div style="font-size:14px;font-weight:600;color:#334155;">No work hours logged for this month yet</div>
+          <p style="margin:4px 0 0;font-size:12px;color:var(--text-muted);">Weekends &amp; marked holidays are already auto-filled. Log a workday or preview sample data.</p>
+          <button id="loadDemoBtn" type="button" class="btn btn-sm" style="margin-top:12px;background:var(--indigo-soft);color:var(--indigo-text);">Load Sample Month Data</button>
+        </div>
+      </div>
+    `;
+
+    this.querySelector('#exportCsvBtn').addEventListener('click', () => {
+      this.dispatchEvent(new CustomEvent('time:export-csv', { bubbles: true }));
+    });
+    this.querySelector('#exportJsonBtn').addEventListener('click', () => {
+      this.dispatchEvent(new CustomEvent('time:export-json', { bubbles: true }));
+    });
+    this.querySelector('#importJsonInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      if (file) {
+        this.dispatchEvent(new CustomEvent('time:import-json', { bubbles: true, detail: { file } }));
+      }
+    });
+    this.querySelector('#clearMonthBtn').addEventListener('click', () => {
+      this.dispatchEvent(new CustomEvent('time:clear-month', { bubbles: true }));
+    });
+    this.querySelector('#loadDemoBtn').addEventListener('click', async () => {
+      await store.loadDemoMonth();
+      this.dispatchEvent(new CustomEvent('time:toast', {
+        bubbles: true,
+        detail: { message: 'Loaded sample workdays for this month.', type: 'success' }
+      }));
+    });
+
+    this.querySelector('#entriesList').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const action = btn.dataset.action;
+      if (action === 'edit') {
+        this.dispatchEvent(new CustomEvent('time:edit-entry', { bubbles: true, detail: { id } }));
+      } else if (action === 'delete') {
+        this.dispatchEvent(new CustomEvent('time:delete-entry', { bubbles: true, detail: { id } }));
+      }
+    });
+  }
+
+  renderList() {
+    const s = store.getMonthSummary();
+    this.querySelector('#entriesCountBadge').textContent = String(s.monthEntries.length);
+
+    const listEl = this.querySelector('#entriesList');
+    const emptyEl = this.querySelector('#emptyState');
+    listEl.innerHTML = '';
+
+    if (s.monthEntries.length === 0) {
+      emptyEl.classList.remove('hidden');
+      return;
+    }
+
+    emptyEl.classList.add('hidden');
+    s.monthEntries.forEach((entry) => {
+      const row = document.createElement('div');
+      row.className = 'entry-row';
+
+      const dObj = new Date(`${entry.date}T00:00:00`);
+      const formattedDate = dObj.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+      const dayTotal = s.loggedByDate[entry.date] || entry.minutes;
+      const meetsStd = dayTotal >= s.dailyStdMins;
+
+      const left = document.createElement('div');
+      left.className = 'entry-left';
+
+      const top = document.createElement('div');
+      top.className = 'entry-top';
+
+      const dateSpan = document.createElement('span');
+      dateSpan.className = 'entry-date';
+      dateSpan.textContent = formattedDate;
+
+      const badge = document.createElement('span');
+      badge.className = `dur-badge tabular ${meetsStd ? 'met' : ''}`;
+      badge.textContent = formatDuration(entry.minutes);
+
+      top.appendChild(dateSpan);
+      top.appendChild(badge);
+      left.appendChild(top);
+
+      if (entry.note) {
+        const p = document.createElement('p');
+        p.className = 'entry-note';
+        p.textContent = entry.note;
+        left.appendChild(p);
+      }
+
+      const actions = document.createElement('div');
+      actions.className = 'entry-actions';
+
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'btn-icon';
+      editBtn.dataset.action = 'edit';
+      editBtn.dataset.id = entry.id;
+      editBtn.setAttribute('aria-label', 'Edit entry');
+      editBtn.innerHTML = icon('pencil', 16);
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'btn-icon btn-icon-danger';
+      delBtn.dataset.action = 'delete';
+      delBtn.dataset.id = entry.id;
+      delBtn.setAttribute('aria-label', 'Delete entry');
+      delBtn.innerHTML = icon('trash', 16);
+
+      actions.appendChild(editBtn);
+      actions.appendChild(delBtn);
+
+      row.appendChild(left);
+      row.appendChild(actions);
+      listEl.appendChild(row);
+    });
+  }
+}
+
+customElements.define('time-entries', TimeEntries);
+
+// --- components/time-modals.js ---
+
+class TimeEditModal extends HTMLElement {
+  connectedCallback() {
+    this.innerHTML = `
+      <div id="editBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+        <div class="modal-card">
+          <div class="card-head" style="margin-bottom:14px;">
+            <h3 id="editModalTitle" style="margin:0;font-size:16px;font-weight:700;">Edit Work Entry</h3>
+            <button id="editCloseBtn" type="button" class="btn-icon" aria-label="Close">${icon('x', 17)}</button>
+          </div>
+          <form id="editForm" class="form-stack">
+            <input type="hidden" id="editId" />
+            <div>
+              <label for="editDate" class="field-label">Date</label>
+              <input id="editDate" type="date" required class="field-input" />
+            </div>
+            <div>
+              <label class="field-label">Time Worked</label>
+              <div class="grid-2">
+                <div class="input-unit-wrap">
+                  <input id="editHrs" type="number" inputmode="numeric" min="0" max="24" step="1" required class="field-input tabular" />
+                  <span class="input-unit">hrs</span>
+                </div>
+                <div class="input-unit-wrap">
+                  <input id="editMins" type="number" inputmode="numeric" min="0" max="59" step="1" required class="field-input tabular" />
+                  <span class="input-unit">mins</span>
+                </div>
+              </div>
+            </div>
+            <div>
+              <label for="editNote" class="field-label">Note / Project (optional)</label>
+              <input id="editNote" type="text" maxlength="100" placeholder="e.g., Feature development" class="field-input" />
+            </div>
+            <div class="modal-actions">
+              <button id="editCancelBtn" type="button" class="btn btn-soft">Cancel</button>
+              <button type="submit" class="btn btn-primary">Save Changes</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    `;
+
+    const backdrop = this.querySelector('#editBackdrop');
+    this.querySelector('#editCloseBtn').addEventListener('click', () => this.close());
+    this.querySelector('#editCancelBtn').addEventListener('click', () => this.close());
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) this.close();
+    });
+
+    this.querySelector('#editForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = this.querySelector('#editId').value;
+      const h = parseInt(this.querySelector('#editHrs').value || '0', 10);
+      const m = parseInt(this.querySelector('#editMins').value || '0', 10);
+      if (Number.isNaN(h) || Number.isNaN(m) || h < 0 || m < 0 || m > 59) {
+        this.toast('Enter valid hours and minutes (0–59).', 'error');
+        return;
+      }
+      const totalMins = h * 60 + m;
+      if (totalMins <= 0 || totalMins > 1440) {
+        this.toast('Total time must be between 1 min and 24h 00m.', 'error');
+        return;
+      }
+      await store.updateEntry(id, {
+        date: this.querySelector('#editDate').value,
+        minutes: totalMins,
+        note: this.querySelector('#editNote').value.trim()
+      });
+      this.close();
+      this.toast('Entry updated.', 'success');
+    });
+  }
+
+  open(entry) {
+    if (!entry) return;
+    this.querySelector('#editId').value = entry.id;
+    this.querySelector('#editDate').value = entry.date;
+    this.querySelector('#editHrs').value = Math.floor(entry.minutes / 60);
+    this.querySelector('#editMins').value = entry.minutes % 60;
+    this.querySelector('#editNote').value = entry.note || '';
+    this.querySelector('#editBackdrop').classList.remove('hidden');
+  }
+
+  close() {
+    this.querySelector('#editBackdrop').classList.add('hidden');
+  }
+
+  toast(message, type = 'info') {
+    this.dispatchEvent(new CustomEvent('time:toast', { bubbles: true, detail: { message, type } }));
+  }
+}
+
+class TimeConfirmModal extends HTMLElement {
+  connectedCallback() {
+    this.onConfirm = null;
+    this.innerHTML = `
+      <div id="confirmBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+        <div class="modal-card" style="max-width:360px;">
+          <h3 id="confirmTitle" style="margin:0;font-size:16px;font-weight:700;">Confirm Action</h3>
+          <p id="confirmMessage" style="margin:8px 0 0;font-size:13px;color:var(--text-muted);line-height:1.45;"></p>
+          <div class="modal-actions">
+            <button id="confirmCancelBtn" type="button" class="btn btn-soft">Cancel</button>
+            <button id="confirmOkBtn" type="button" class="btn btn-danger">Confirm</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const backdrop = this.querySelector('#confirmBackdrop');
+    this.querySelector('#confirmCancelBtn').addEventListener('click', () => this.close());
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) this.close();
+    });
+    this.querySelector('#confirmOkBtn').addEventListener('click', async () => {
+      if (this.onConfirm) await this.onConfirm();
+      this.close();
+    });
+  }
+
+  open(title, message, onConfirm) {
+    this.querySelector('#confirmTitle').textContent = title;
+    this.querySelector('#confirmMessage').textContent = message;
+    this.onConfirm = onConfirm;
+    this.querySelector('#confirmBackdrop').classList.remove('hidden');
+  }
+
+  close() {
+    this.querySelector('#confirmBackdrop').classList.add('hidden');
+    this.onConfirm = null;
+  }
+}
+
+customElements.define('time-edit-modal', TimeEditModal);
+customElements.define('time-confirm-modal', TimeConfirmModal);
+
+// --- app.js ---
+
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+async function boot() {
+  const toastEl = document.querySelector('time-toast');
+  const editModalEl = document.querySelector('time-edit-modal');
+  const confirmModalEl = document.querySelector('time-confirm-modal');
+
+  await store.init();
+
+  document.addEventListener('time:toast', (e) => {
+    toastEl.show(e.detail.message, e.detail.type || 'success');
+  });
+
+  document.addEventListener('time:edit-entry', (e) => {
+    const entry = store.entries.find((item) => item.id === e.detail.id);
+    if (entry) editModalEl.open(entry);
+  });
+
+  document.addEventListener('time:delete-entry', (e) => {
+    const entry = store.entries.find((item) => item.id === e.detail.id);
+    if (!entry) return;
+    confirmModalEl.open(
+      'Delete Entry',
+      `Remove ${formatDuration(entry.minutes)} on ${entry.date}?`,
+      async () => {
+        await store.deleteEntry(entry.id);
+        toastEl.show('Entry deleted.', 'info');
+      }
+    );
+  });
+
+  document.addEventListener('time:clear-month', () => {
+    const s = store.getMonthSummary();
+    if (s.monthEntries.length === 0) {
+      toastEl.show('No entries to clear in this month.', 'info');
+      return;
+    }
+    confirmModalEl.open(
+      'Clear Month Entries',
+      `Delete all ${s.monthEntries.length} entries for ${s.monthLabel}?`,
+      async () => {
+        await store.clearMonthEntries();
+        toastEl.show('Month cleared.', 'info');
+      }
+    );
+  });
+
+  document.addEventListener('time:export-csv', () => {
+    const s = store.getMonthSummary();
+    const sorted = [...s.monthEntries].sort((a, b) => a.date.localeCompare(b.date));
+    if (sorted.length === 0) {
+      toastEl.show('No entries in this month to export.', 'info');
+      return;
+    }
+    const rows = [['Date', 'Duration', 'Minutes', 'Note']];
+    sorted.forEach((e) => {
+      const safeNote = `"${String(e.note || '').replace(/"/g, '""')}"`;
+      rows.push([e.date, formatDuration(e.minutes), String(e.minutes), safeNote]);
+    });
+    const csv = rows.map((r) => r.join(',')).join('\n');
+    downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), `work-hours-${s.prefix}.csv`);
+    toastEl.show(`Exported work-hours-${s.prefix}.csv`, 'success');
+  });
+
+  document.addEventListener('time:export-json', () => {
+    const payload = JSON.stringify({
+      config: store.config,
+      holidays: store.holidays,
+      entries: store.entries
+    }, null, 2);
+    downloadBlob(new Blob([payload], { type: 'application/json' }), `work-hours-backup-${getLocalDateISO()}.json`);
+    toastEl.show('Backup JSON downloaded.', 'success');
+  });
+
+  document.addEventListener('time:import-json', async (e) => {
+    try {
+      const text = await e.detail.file.text();
+      const parsed = JSON.parse(text);
+      if (!parsed || !Array.isArray(parsed.entries)) {
+        toastEl.show('Invalid backup file format.', 'error');
+        return;
+      }
+      await store.restoreBackup(parsed);
+      toastEl.show(`Restored ${store.entries.length} entries from backup.`, 'success');
+    } catch (err) {
+      toastEl.show('Could not parse JSON backup.', 'error');
+    }
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      editModalEl.close();
+      confirmModalEl.close();
+    }
+  });
+
+  if (window.location.protocol !== 'file:' && window.location.protocol !== 'content:' && 'serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+}
+
+window.addEventListener('DOMContentLoaded', boot);
+})();
+  </script>
+</body>
+</html>
