@@ -2,253 +2,1000 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MotoTrack — Minimal Bike Mileage Tracker</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>MotoTrack — On-Device Mileage Tracker</title>
+  <meta name="theme-color" content="#f59e0b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="512x512" href="data:image/png;base64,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" />
+  <link rel="apple-touch-icon" sizes="512x512" href="data:image/png;base64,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" />
   <style>
-    body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: #0b0f17;
-      color: #f1f5f9;
-    }
-    .font-mono-num {
-      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-      font-variant-numeric: tabular-nums;
-    }
-    .glass-card {
-      background: linear-gradient(145deg, rgba(23, 31, 46, 0.92), rgba(15, 21, 33, 0.96));
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
-    }
-    .widget-shell {
-      background: linear-gradient(135deg, #161e2e 0%, #0d131f 100%);
-      border: 1px solid rgba(245, 158, 11, 0.28);
-      box-shadow: 0 18px 40px -15px rgba(245, 158, 11, 0.18);
-    }
-    .drop-active {
-      border-color: #f59e0b !important;
-      background-color: rgba(245, 158, 11, 0.08) !important;
-    }
+:root {
+  --bg: #0b0f17;
+  --bg-elev: #111827;
+  --surface: #141c2b;
+  --surface-2: #0f1623;
+  --border: rgba(148, 163, 184, 0.16);
+  --border-strong: rgba(148, 163, 184, 0.28);
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
+  --amber: #f59e0b;
+  --amber-light: #fbbf24;
+  --amber-soft: rgba(245, 158, 11, 0.15);
+  --emerald: #10b981;
+  --emerald-light: #34d399;
+  --emerald-soft: rgba(16, 185, 129, 0.15);
+  --sky: #38bdf8;
+  --sky-soft: rgba(56, 189, 248, 0.15);
+  --rose: #fb7185;
+  --rose-soft: rgba(244, 63, 94, 0.15);
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100%;
+}
+
+button, input {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+/* Header */
+.mt-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  background: rgba(11, 15, 23, 0.88);
+  border-bottom: 1px solid rgba(30, 41, 59, 0.85);
+}
+
+.mt-header-inner {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mt-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.mt-brand-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #f59e0b, #ea580c);
+  color: #090d16;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 8px 20px -6px rgba(245, 158, 11, 0.45);
+}
+
+.mt-brand-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mt-brand-sub {
+  margin: 2px 0 0;
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mt-offline-pill {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--emerald-soft);
+  color: var(--emerald-light);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.mt-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 8px 11px;
+  border: 1px solid transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+  text-decoration: none;
+  line-height: 1;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn-ghost {
+  background: rgba(30, 41, 59, 0.85);
+  border-color: rgba(51, 65, 85, 0.9);
+  color: #e2e8f0;
+}
+
+.btn-ghost:hover {
+  background: #334155;
+}
+
+.btn-primary {
+  background: var(--amber);
+  color: #090d16;
+  box-shadow: 0 6px 18px -6px rgba(245, 158, 11, 0.45);
+}
+
+.btn-primary:hover {
+  background: var(--amber-light);
+}
+
+.btn-emerald {
+  background: var(--emerald);
+  color: #06281e;
+}
+
+.btn-emerald:hover {
+  background: var(--emerald-light);
+}
+
+.btn-sky {
+  background: var(--sky-soft);
+  border-color: rgba(56, 189, 248, 0.3);
+  color: #7dd3fc;
+}
+
+.btn-danger {
+  background: rgba(136, 19, 55, 0.45);
+  border-color: rgba(244, 63, 94, 0.35);
+  color: #fecdd3;
+}
+
+.btn-danger:hover {
+  background: rgba(159, 18, 57, 0.65);
+}
+
+.btn-icon {
+  padding: 7px;
+  border-radius: 9px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-muted);
+}
+
+.btn-icon:hover {
+  background: rgba(30, 41, 59, 0.8);
+  color: var(--text);
+}
+
+.btn-icon-danger:hover {
+  background: var(--rose-soft);
+  color: var(--rose);
+}
+
+.btn-label-sm {
+  display: none;
+}
+
+/* Layout */
+.mt-main {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 18px 16px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.mt-top-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+
+.glass-card {
+  background: linear-gradient(145deg, rgba(23, 31, 46, 0.94), rgba(14, 20, 32, 0.98));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.55);
+}
+
+.widget-shell {
+  background: linear-gradient(135deg, #161f30 0%, #0d1320 100%);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  box-shadow: 0 18px 40px -16px rgba(245, 158, 11, 0.2);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+/* Stats Widget */
+.widget-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.live-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--amber-light);
+}
+
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--emerald-light);
+  box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.18);
+}
+
+.kpi-primary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.kpi-box {
+  background: rgba(11, 15, 23, 0.72);
+  border: 1px solid rgba(30, 41, 59, 0.95);
+  border-radius: var(--radius-md);
+  padding: 12px;
+}
+
+.kpi-label {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.kpi-value-row {
+  margin-top: 4px;
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.kpi-value {
+  font-size: 22px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.kpi-value-emerald {
+  color: var(--emerald-light);
+}
+
+.kpi-unit {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.kpi-sub {
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kpi-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: rgba(11, 15, 23, 0.55);
+  border: 1px solid rgba(30, 41, 59, 0.85);
+  border-radius: var(--radius-md);
+  padding: 10px 6px;
+  text-align: center;
+}
+
+.kpi-mini-item + .kpi-mini-item {
+  border-left: 1px solid rgba(30, 41, 59, 0.9);
+}
+
+.kpi-mini-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.kpi-mini-val {
+  margin-top: 3px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.kpi-mini-val.amber {
+  color: #fcd34d;
+}
+
+/* Dropzone */
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.section-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.section-sub {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.toggle-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #cbd5e1;
+  cursor: pointer;
+  user-select: none;
+}
+
+.dropzone-box {
+  border: 2px dashed rgba(71, 85, 105, 0.85);
+  border-radius: var(--radius-md);
+  padding: 24px 16px;
+  text-align: center;
+  background: rgba(11, 15, 23, 0.45);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.dropzone-box:hover,
+.dropzone-box.drop-active {
+  border-color: var(--amber);
+  background: rgba(245, 158, 11, 0.08);
+}
+
+.dropzone-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: var(--amber-soft);
+  color: var(--amber-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 10px;
+}
+
+.status-bar {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #cbd5e1;
+  background: rgba(11, 15, 23, 0.72);
+  border: 1px solid rgba(30, 41, 59, 0.9);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+}
+
+.status-bar span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Segmented Tabs */
+.tab-group {
+  display: inline-flex;
+  background: rgba(11, 15, 23, 0.85);
+  border: 1px solid rgba(30, 41, 59, 0.95);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 3px;
+}
+
+.tab-btn {
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 11px;
+  border-radius: 7px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.tab-btn.active-emerald {
+  background: var(--emerald);
+  color: #06281e;
+}
+
+.tab-btn.active-amber {
+  background: var(--amber);
+  color: #090d16;
+}
+
+.tab-btn.active-sky {
+  background: var(--sky);
+  color: #082f49;
+}
+
+/* Chart */
+.chart-wrap {
+  position: relative;
+  height: 240px;
+  width: 100%;
+}
+
+.chart-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: pan-y;
+}
+
+.chart-tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: rgba(15, 23, 42, 0.96);
+  border: 1px solid rgba(71, 85, 105, 0.8);
+  border-radius: 8px;
+  padding: 6px 9px;
+  font-size: 11px;
+  color: #f8fafc;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+  z-index: 5;
+  transform: translate(-50%, -115%);
+}
+
+/* Log entries */
+.entries-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.entry-card {
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(30, 41, 59, 0.95);
+  border-radius: var(--radius-md);
+  padding: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.entry-card:hover {
+  border-color: rgba(71, 85, 105, 0.85);
+}
+
+.entry-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.entry-thumb {
+  width: 92px;
+  height: 70px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(51, 65, 85, 0.9);
+  background: #06090f;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.entry-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.entry-thumb-placeholder {
+  width: 92px;
+  height: 70px;
+  border-radius: 10px;
+  border: 1px solid rgba(30, 41, 59, 0.95);
+  background: rgba(15, 23, 42, 0.7);
+  color: #475569;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.entry-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.entry-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.entry-odo {
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+
+.badge-test {
+  background: #1e293b;
+  color: var(--text-muted);
+}
+
+.badge-delta {
+  background: var(--amber-soft);
+  color: #fcd34d;
+  border-color: rgba(245, 158, 11, 0.25);
+}
+
+.badge-mileage {
+  background: var(--emerald-soft);
+  color: var(--emerald-light);
+  border-color: rgba(16, 185, 129, 0.3);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.badge-warn {
+  background: var(--rose-soft);
+  color: #fda4af;
+  border-color: rgba(244, 63, 94, 0.3);
+  cursor: pointer;
+}
+
+.badge-cost {
+  background: var(--sky-soft);
+  color: #7dd3fc;
+  border-color: rgba(56, 189, 248, 0.25);
+}
+
+.entry-date {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.inline-fuel-bar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  background: rgba(6, 10, 18, 0.85);
+  border: 1px solid rgba(51, 65, 85, 0.85);
+  border-radius: 9px;
+  padding: 4px 8px;
+}
+
+.inline-fuel-bar input {
+  width: 56px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid rgba(71, 85, 105, 0.6);
+  font-size: 12px;
+  padding: 2px 3px;
+  color: #ffffff;
+  outline: none;
+}
+
+.inline-fuel-bar input:focus {
+  border-bottom-color: var(--amber);
+}
+
+.entry-footer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 36px 16px;
+  border: 1px dashed rgba(51, 65, 85, 0.85);
+  border-radius: var(--radius-md);
+}
+
+/* Modals */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(2, 6, 14, 0.78);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 480px;
+  max-height: 92vh;
+  overflow-y: auto;
+  background: linear-gradient(155deg, #161f30, #0d1320);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.modal-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.preview-box {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid rgba(51, 65, 85, 0.9);
+  background: #05080f;
+  margin-bottom: 10px;
+}
+
+.preview-box img {
+  width: 100%;
+  max-height: 190px;
+  object-fit: contain;
+  margin: 0 auto;
+}
+
+.zoom-box {
+  border-radius: 10px;
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  background: #05080f;
+  padding: 6px 8px;
+  margin-bottom: 12px;
+}
+
+.zoom-box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #fcd34d;
+  margin-bottom: 4px;
+}
+
+.zoom-box img {
+  width: 100%;
+  max-height: 68px;
+  object-fit: contain;
+  margin: 0 auto;
+}
+
+.roi-panel {
+  background: rgba(11, 15, 23, 0.8);
+  border: 1px solid rgba(51, 65, 85, 0.8);
+  border-radius: 10px;
+  padding: 10px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.roi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.roi-slider-row label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+
+.roi-slider-row input[type="range"] {
+  width: 100%;
+  accent-color: var(--amber);
+}
+
+.form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.form-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.field-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 500;
+  color: #cbd5e1;
+  margin-bottom: 4px;
+}
+
+.field-input {
+  width: 100%;
+  background: #0b101b;
+  border: 1px solid rgba(51, 65, 85, 0.95);
+  border-radius: 9px;
+  padding: 9px 11px;
+  font-size: 14px;
+  color: #ffffff;
+  outline: none;
+}
+
+.field-input:focus {
+  border-color: var(--amber);
+}
+
+.field-input.amber-ring {
+  border-color: rgba(245, 158, 11, 0.55);
+}
+
+.modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 6px;
+}
+
+/* Lightbox */
+.lightbox-inner {
+  max-width: 780px;
+  width: 100%;
+  position: relative;
+}
+
+.lightbox-close {
+  position: absolute;
+  top: -42px;
+  right: 0;
+}
+
+.lightbox-img {
+  width: 100%;
+  max-height: 82vh;
+  object-fit: contain;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(51, 65, 85, 0.9);
+  background: #05080f;
+}
+
+/* Toast */
+.toast-container {
+  position: fixed;
+  bottom: 16px;
+  right: 16px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 340px;
+  pointer-events: none;
+}
+
+.toast-item {
+  pointer-events: auto;
+  padding: 10px 13px;
+  border-radius: 11px;
+  border: 1px solid rgba(51, 65, 85, 0.9);
+  background: #1e293b;
+  color: #f1f5f9;
+  font-size: 12px;
+  font-weight: 500;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  transition: opacity 0.25s ease;
+}
+
+.toast-item.success {
+  background: rgba(6, 78, 59, 0.95);
+  border-color: rgba(16, 185, 129, 0.55);
+  color: #d1fae5;
+}
+
+.toast-item.warn {
+  background: rgba(120, 53, 15, 0.95);
+  border-color: rgba(245, 158, 11, 0.55);
+  color: #fef3c7;
+}
+
+.storage-box {
+  background: rgba(11, 15, 23, 0.8);
+  border: 1px solid rgba(30, 41, 59, 0.95);
+  border-radius: var(--radius-md);
+  padding: 11px 12px;
+  font-size: 12px;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+@media (min-width: 640px) {
+  .btn-label-sm {
+    display: inline;
+  }
+  .form-grid-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .entry-card {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .entry-thumb, .entry-thumb-placeholder {
+    width: 110px;
+    height: 80px;
+  }
+  .kpi-value {
+    font-size: 25px;
+  }
+}
+
+@media (min-width: 920px) {
+  .mt-top-grid {
+    grid-template-columns: 5fr 7fr;
+    align-items: stretch;
+  }
+}
+
   </style>
 </head>
-<body class="min-h-screen antialiased selection:bg-amber-500/30 selection:text-amber-200">
-  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+<body>
+  <moto-toast></moto-toast>
+  <moto-header></moto-header>
 
-  <!-- Header -->
-  <header class="sticky top-0 z-30 backdrop-blur-md bg-[#0b0f17]/85 border-b border-slate-800/80">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20 shrink-0">
-          <i data-lucide="gauge" class="w-5 h-5 text-slate-950"></i>
-        </div>
-        <div class="min-w-0">
-          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white truncate">MotoTrack</h1>
-          <p class="text-xs text-slate-400 truncate">Refuel Photo &amp; Mileage Tracker</p>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
-          <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-400"></i>
-          <span class="hidden sm:inline">Export CSV</span>
-        </button>
-        <label for="photoInput" class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 transition shadow-md shadow-amber-500/20">
-          <i data-lucide="camera" class="w-3.5 h-3.5"></i>
-          <span>Add Photo</span>
-        </label>
-        <input id="photoInput" type="file" accept="image/*" multiple class="hidden" />
-      </div>
-    </div>
-  </header>
-
-  <main class="max-w-5xl mx-auto px-4 py-5 space-y-5">
-    <!-- Top Row: Minimal Widget + Upload Dropzone -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-      <!-- Live Widget -->
-      <div class="lg:col-span-5 widget-shell rounded-2xl p-5 flex flex-col justify-between">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-400">Live Mileage Widget</span>
-          </div>
-          <button id="btnManualAdd" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 transition inline-flex items-center gap-1">
-            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-            <span>Manual</span>
-          </button>
-        </div>
-
-        <div class="my-4 grid grid-cols-2 gap-3">
-          <div class="bg-slate-900/75 border border-slate-800 rounded-xl p-3">
-            <div class="text-[11px] text-slate-400">Latest Odometer</div>
-            <div class="mt-1 flex items-baseline gap-1">
-              <span id="statLatestOdo" class="text-xl sm:text-2xl font-bold font-mono-num text-white">—</span>
-              <span class="text-xs text-slate-400">km</span>
-            </div>
-            <div id="statLatestDate" class="text-[11px] text-slate-500 mt-1 truncate">No entries yet</div>
-          </div>
-
-          <div class="bg-slate-900/75 border border-slate-800 rounded-xl p-3">
-            <div class="text-[11px] text-slate-400">Overall Mileage</div>
-            <div class="mt-1 flex items-baseline gap-1">
-              <span id="statAvgMileage" class="text-xl sm:text-2xl font-bold font-mono-num text-emerald-400">—</span>
-              <span class="text-xs text-slate-400">km/L</span>
-            </div>
-            <div id="statLastMileage" class="text-[11px] text-slate-500 mt-1 truncate">Enter litres to compute</div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-3 gap-2 text-center bg-slate-900/50 border border-slate-800/80 rounded-xl p-2.5">
-          <div>
-            <div class="text-[10px] uppercase tracking-wider text-slate-400">Distance</div>
-            <div id="statTotalDist" class="text-sm font-bold font-mono-num text-amber-300 mt-0.5">0 km</div>
-          </div>
-          <div class="border-x border-slate-800">
-            <div class="text-[10px] uppercase tracking-wider text-slate-400">Total Fuel</div>
-            <div id="statTotalLitres" class="text-sm font-bold font-mono-num text-slate-200 mt-0.5">0 L</div>
-          </div>
-          <div>
-            <div class="text-[10px] uppercase tracking-wider text-slate-400">Photos</div>
-            <div id="statPhotoCount" class="text-sm font-bold font-mono-num text-slate-200 mt-0.5">0</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Dropzone -->
-      <div class="lg:col-span-7 glass-card rounded-2xl p-5 flex flex-col justify-between">
-        <div>
-          <div class="flex items-center justify-between gap-2 mb-3">
-            <div>
-              <h2 class="text-sm font-semibold text-white">Add Refuel Cluster Photo</h2>
-              <p class="text-xs text-slate-400">Formula: <span class="font-mono-num text-slate-300">(Latest ODO − Previous ODO) ÷ Previous Litres</span></p>
-            </div>
-            <label class="inline-flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer select-none">
-              <input id="toggleAutoOcr" type="checkbox" checked class="rounded border-slate-600 bg-slate-800 text-amber-500 focus:ring-amber-500" />
-              <span>Auto-OCR</span>
-            </label>
-          </div>
-
-          <div id="dropZone" class="border-2 border-dashed border-slate-700 hover:border-amber-500/60 rounded-xl p-6 text-center transition cursor-pointer bg-slate-900/40">
-            <div class="w-11 h-11 rounded-full bg-amber-500/15 text-amber-400 flex items-center justify-center mx-auto mb-2.5">
-              <i data-lucide="image-plus" class="w-5 h-5"></i>
-            </div>
-            <p class="text-sm font-medium text-slate-200">Tap to select or drop your refuel photo</p>
-            <p class="text-xs text-slate-400 mt-1">Reads EXIF date &amp; ODO, then saves your litres added for the next fill-up</p>
-          </div>
-        </div>
-
-        <div class="mt-3 flex items-center justify-between gap-2 text-xs bg-slate-900/70 border border-slate-800 rounded-xl px-3.5 py-2.5">
-          <div class="flex items-center gap-2 text-slate-300 min-w-0">
-            <i data-lucide="sparkles" class="w-4 h-4 text-amber-400 shrink-0"></i>
-            <span id="ocrStatusText" class="truncate">Test data loaded (3 photos). Enter litres on a photo to test mileage.</span>
-          </div>
-        </div>
-      </div>
+  <main class="mt-main">
+    <section class="mt-top-grid">
+      <moto-stats></moto-stats>
+      <moto-dropzone></moto-dropzone>
     </section>
-
-    <!-- Trend Chart -->
-    <section class="glass-card rounded-2xl p-5">
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <div>
-          <h2 class="text-sm font-semibold text-white">Trend</h2>
-          <p class="text-xs text-slate-400">Track mileage (km/L) or odometer progression across refuels</p>
-        </div>
-        <div class="inline-flex rounded-lg bg-slate-900 p-1 border border-slate-800">
-          <button id="tabChartMileage" type="button" class="px-3 py-1 rounded-md text-xs font-medium bg-emerald-500 text-slate-950 transition">Mileage (km/L)</button>
-          <button id="tabChartOdo" type="button" class="px-3 py-1 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Odometer (km)</button>
-        </div>
-      </div>
-      <div class="relative h-60 sm:h-68 w-full">
-        <canvas id="trendChart"></canvas>
-      </div>
-    </section>
-
-    <!-- Entries Timeline -->
-    <section class="glass-card rounded-2xl p-5">
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <div>
-          <h2 class="text-sm font-semibold text-white">Refuel Log</h2>
-          <p class="text-xs text-slate-400">Each photo stores the litres you added so the next photo computes mileage automatically.</p>
-        </div>
-        <div class="flex items-center gap-2">
-          <button id="btnClearAll" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-rose-950/60 hover:bg-rose-900/70 text-rose-200 border border-rose-800/60 transition">
-            Start Fresh (Clear Test Data)
-          </button>
-          <button id="btnResetSamples" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
-            Load Test Data
-          </button>
-        </div>
-      </div>
-
-      <div id="entriesList" class="space-y-3"></div>
-    </section>
+    <moto-chart></moto-chart>
+    <moto-log></moto-log>
   </main>
 
-  <!-- Confirm / Edit Modal -->
-  <div id="entryModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-    <div class="glass-card rounded-2xl max-w-md w-full p-5 max-h-[92vh] overflow-y-auto">
-      <div class="flex items-center justify-between mb-4">
-        <h3 id="modalTitle" class="text-base font-bold text-white">Confirm ODO &amp; Litres Added</h3>
-        <button id="btnCloseModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-
-      <div id="modalImageWrap" class="hidden mb-4">
-        <div class="rounded-xl overflow-hidden border border-slate-700 bg-slate-950">
-          <img id="modalPreviewImg" src="" alt="Cluster photo" class="w-full max-h-48 object-contain mx-auto" />
-        </div>
-      </div>
-
-      <form id="entryForm" class="space-y-3.5">
-        <input type="hidden" id="fieldId" />
-        <div>
-          <label for="fieldOdo" class="block text-xs font-medium text-slate-300 mb-1">Odometer (km) *</label>
-          <input id="fieldOdo" type="number" step="0.1" min="0" required placeholder="e.g. 36084.9" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm font-mono-num text-white focus:outline-none focus:border-amber-500" />
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="fieldLitres" class="block text-xs font-semibold text-amber-300 mb-1">Litres Added (L)</label>
-            <input id="fieldLitres" type="number" step="0.01" min="0" placeholder="e.g. 9.5" class="w-full bg-slate-900 border border-amber-500/50 rounded-lg px-3 py-2 text-sm font-mono-num text-white focus:outline-none focus:border-amber-400" />
-          </div>
-          <div>
-            <label for="fieldDate" class="block text-xs font-medium text-slate-300 mb-1">Date &amp; Time *</label>
-            <input id="fieldDate" type="datetime-local" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500" />
-          </div>
-        </div>
-
-        <p class="text-[11px] text-slate-400">
-          Litres saved here will be used with your <strong>next</strong> photo: <span class="font-mono-num text-slate-300">(Next ODO − This ODO) ÷ This Litres</span>.
-        </p>
-
-        <div class="flex items-center justify-end gap-2 pt-2">
-          <button id="btnCancelModal" type="button" class="px-4 py-2 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 transition">Cancel</button>
-          <button type="submit" class="px-4 py-2 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">Save</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Lightbox Modal -->
-  <div id="lightboxModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
-    <div class="max-w-3xl w-full relative">
-      <button id="btnCloseLightbox" type="button" class="absolute -top-10 right-0 p-2 rounded-lg text-slate-300 hover:text-white bg-slate-900/80">
-        <i data-lucide="x" class="w-5 h-5"></i>
-      </button>
-      <img id="lightboxImg" src="" alt="Full cluster photo" class="w-full max-h-[82vh] object-contain rounded-xl border border-slate-700 bg-slate-950" />
-    </div>
-  </div>
+  <moto-entry-modal></moto-entry-modal>
+  <moto-sync-modal></moto-sync-modal>
+  <moto-lightbox></moto-lightbox>
 
   <script>
-    const STORAGE_KEY = 'mototrack_minimal_v3';
-
-    const DEFAULT_ENTRIES = [
+(() => {
+'use strict';
+// --- sample-data.js ---
+// Built-in sample bike cluster photos for testing mileage calculations offline.
+const DEFAULT_ENTRIES = [
       {
         id: 'test-1',
         odo: 35435.2,
@@ -275,608 +1022,2000 @@
       }
     ];
 
-    let entries = loadEntries();
-    let chartMode = 'mileage'; // 'mileage' | 'odo'
-    let chartInstance = null;
+// --- icons.js ---
+const ICON_PATHS = {
+  gauge: '<path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>',
+  cloud: '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
+  shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+  upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
+  camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+  plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  imagePlus: '<path d="M16 5h6"/><path d="M19 2v6"/><path d="M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/><circle cx="9" cy="9" r="2"/>',
+  sparkles: '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>',
+  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+  sliders: '<line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/>',
+  hardDrive: '<line x1="22" x2="2" y1="12" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" x2="6.01" y1="16" y2="16"/><line x1="10" x2="10.01" y1="16" y2="16"/>'
+};
 
-    function loadEntries() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw !== null) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) return parsed;
+function icon(name, size = 16, color = 'currentColor') {
+  const body = ICON_PATHS[name] || '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+}
+
+// --- exif.js ---
+function toLocalDatetimeInput(ms) {
+  const d = new Date(ms || Date.now());
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function formatDisplayDate(dtStr) {
+  if (!dtStr) return 'Unknown date';
+  const d = new Date(dtStr);
+  if (Number.isNaN(d.getTime())) return dtStr;
+  return d.toLocaleString('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+}
+
+function extractDateFromFilename(name) {
+  if (!name) return null;
+  const m = name.match(/(20\d{2})[-_]?(\d{2})[-_]?(\d{2})[-_]?(\d{2})[-_]?(\d{2})(?:[-_]?(\d{2}))?/);
+  return m ? `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}` : null;
+}
+
+function extractExifDate(arrayBuffer, fallbackMs, filename) {
+  try {
+    const view = new DataView(arrayBuffer);
+    if (view.getUint16(0, false) !== 0xFFD8) {
+      return extractDateFromFilename(filename) || toLocalDatetimeInput(fallbackMs);
+    }
+    let offset = 2;
+    while (offset + 4 < view.byteLength) {
+      const marker = view.getUint16(offset, false);
+      offset += 2;
+      if (marker === 0xFFE1) {
+        if (view.getUint32(offset + 2, false) !== 0x45786966) break;
+        const tiffOffset = offset + 8;
+        const little = view.getUint16(tiffOffset, false) === 0x4949;
+        const firstIfd = view.getUint32(tiffOffset + 4, little);
+        const entriesCount = view.getUint16(tiffOffset + firstIfd, little);
+        let exifIfdPtr = null;
+        for (let i = 0; i < entriesCount; i++) {
+          const ent = tiffOffset + firstIfd + 2 + i * 12;
+          if (view.getUint16(ent, little) === 0x8769) {
+            exifIfdPtr = view.getUint32(ent + 8, little);
+            break;
+          }
         }
-      } catch (e) {}
-      return JSON.parse(JSON.stringify(DEFAULT_ENTRIES));
-    }
-
-    function saveEntries() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
-      } catch (e) {}
-    }
-
-    function showToast(msg, type = 'info') {
-      const container = document.getElementById('toastContainer');
-      const el = document.createElement('div');
-      const colors = {
-        info: 'bg-slate-800 border-slate-700 text-slate-100',
-        success: 'bg-emerald-950/90 border-emerald-700/70 text-emerald-200',
-        warn: 'bg-amber-950/90 border-amber-700/70 text-amber-200'
-      };
-      el.className = `pointer-events-auto px-3.5 py-2.5 rounded-xl border text-xs font-medium shadow-lg transition-all ${colors[type] || colors.info}`;
-      el.textContent = msg;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        setTimeout(() => el.remove(), 250);
-      }, 3000);
-    }
-
-    // Core formula: (current.odo - prev.odo) / prev.litres
-    function getComputedEntries() {
-      const sorted = [...entries].sort((a, b) => {
-        if (a.odo !== b.odo) return a.odo - b.odo;
-        return new Date(a.date) - new Date(b.date);
-      });
-
-      return sorted.map((item, idx) => {
-        const prev = idx > 0 ? sorted[idx - 1] : null;
-        const deltaKm = prev ? Math.max(0, +(item.odo - prev.odo).toFixed(1)) : 0;
-
-        let mileage = null;
-        if (prev && deltaKm > 0 && prev.litres && prev.litres > 0) {
-          mileage = +(deltaKm / prev.litres).toFixed(2);
-        }
-
-        return { ...item, deltaKm, mileage, prevLitres: prev ? prev.litres : null };
-      });
-    }
-
-    function formatDate(dtStr) {
-      if (!dtStr) return 'Unknown date';
-      const d = new Date(dtStr);
-      if (isNaN(d.getTime())) return dtStr;
-      return d.toLocaleString('en-IN', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
-      });
-    }
-
-    function renderStats(computed) {
-      const latest = computed[computed.length - 1];
-      document.getElementById('statLatestOdo').textContent = latest
-        ? latest.odo.toLocaleString('en-IN', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
-        : '—';
-      document.getElementById('statLatestDate').textContent = latest ? formatDate(latest.date) : 'No entries yet';
-
-      const mileageItems = computed.filter(e => e.mileage !== null && e.mileage > 0);
-      if (mileageItems.length > 0) {
-        const avg = mileageItems.reduce((s, e) => s + e.mileage, 0) / mileageItems.length;
-        const lastM = mileageItems[mileageItems.length - 1].mileage;
-        document.getElementById('statAvgMileage').textContent = avg.toFixed(1);
-        document.getElementById('statLastMileage').textContent = `Last fill: ${lastM} km/L`;
-      } else {
-        document.getElementById('statAvgMileage').textContent = '—';
-        document.getElementById('statLastMileage').textContent = 'Enter litres to compute';
-      }
-
-      const totalDist = computed.length >= 2
-        ? Math.max(0, +(computed[computed.length - 1].odo - computed[0].odo).toFixed(1))
-        : 0;
-      const totalLitres = computed.reduce((s, e) => s + (Number(e.litres) || 0), 0);
-
-      document.getElementById('statTotalDist').textContent = `${totalDist.toLocaleString('en-IN')} km`;
-      document.getElementById('statTotalLitres').textContent = `${+totalLitres.toFixed(2)} L`;
-      document.getElementById('statPhotoCount').textContent = String(computed.length);
-    }
-
-    function renderChart(computed) {
-      if (typeof Chart === 'undefined') return;
-      const ctx = document.getElementById('trendChart').getContext('2d');
-      if (chartInstance) chartInstance.destroy();
-
-      let labels = [];
-      let data = [];
-      let labelText = '';
-      let borderColor = '#10b981';
-      let bgColor = 'rgba(16, 185, 129, 0.16)';
-
-      if (chartMode === 'odo') {
-        labels = computed.length ? computed.map(e => `${e.odo} km`) : ['No data'];
-        data = computed.length ? computed.map(e => e.odo) : [0];
-        labelText = 'Odometer (km)';
-        borderColor = '#f59e0b';
-        bgColor = 'rgba(245, 158, 11, 0.16)';
-      } else {
-        const pts = computed.filter(e => e.mileage !== null);
-        labels = pts.length ? pts.map(e => `${e.odo} km`) : ['Waiting for litres'];
-        data = pts.length ? pts.map(e => e.mileage) : [0];
-        labelText = 'Mileage (km/L)';
-      }
-
-      chartInstance = new Chart(ctx, {
-        type: 'line',
-        data: {
-          labels,
-          datasets: [{
-            label: labelText,
-            data,
-            borderColor,
-            backgroundColor: bgColor,
-            borderWidth: 2.5,
-            pointRadius: 4,
-            pointHoverRadius: 6,
-            pointBackgroundColor: borderColor,
-            fill: true,
-            tension: 0.3
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              backgroundColor: '#0f172a',
-              borderColor: '#334155',
-              borderWidth: 1,
-              titleColor: '#f8fafc',
-              bodyColor: '#cbd5e1'
-            }
-          },
-          scales: {
-            x: {
-              grid: { color: 'rgba(148, 163, 184, 0.08)' },
-              ticks: { color: '#94a3b8', font: { size: 11 } }
-            },
-            y: {
-              grid: { color: 'rgba(148, 163, 184, 0.08)' },
-              ticks: { color: '#94a3b8', font: { size: 11 } }
+        if (exifIfdPtr) {
+          const subCount = view.getUint16(tiffOffset + exifIfdPtr, little);
+          for (let i = 0; i < subCount; i++) {
+            const ent = tiffOffset + exifIfdPtr + 2 + i * 12;
+            const tag = view.getUint16(ent, little);
+            if (tag === 0x9003 || tag === 0x9004) {
+              const valOffset = view.getUint32(ent + 8, little);
+              let s = '';
+              for (let j = 0; j < 19; j++) {
+                s += String.fromCharCode(view.getUint8(tiffOffset + valOffset + j));
+              }
+              const m = s.match(/^(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2})/);
+              if (m) return `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}`;
             }
           }
         }
-      });
+        break;
+      } else if ((marker & 0xFF00) !== 0xFF00) {
+        break;
+      } else {
+        offset += view.getUint16(offset, false);
+      }
+    }
+  } catch (err) {
+    // Fallback to filename or file timestamp
+  }
+  return extractDateFromFilename(filename) || toLocalDatetimeInput(fallbackMs);
+}
+
+function fileToResizedDataUrl(file, maxW = 1100) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxW / img.width);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve({ dataUrl: canvas.toDataURL('image/jpeg', 0.82), canvas });
+      };
+      img.onerror = reject;
+      img.src = reader.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function dataUrlToCanvas(dataUrl) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = img.width;
+      canvas.height = img.height;
+      canvas.getContext('2d').drawImage(img, 0, 0);
+      resolve(canvas);
+    };
+    img.onerror = reject;
+    img.src = dataUrl;
+  });
+}
+
+// --- ocr.js ---
+const DEFAULT_ROI = {
+  x: 0.65,
+  y: 0.45,
+  w: 0.25,
+  h: 0.12
+};
+
+const SEG7_TABLE = [
+  { pat: [1, 1, 1, 1, 1, 1, 0], ch: '0' },
+  { pat: [0, 1, 1, 0, 0, 0, 0], ch: '1' },
+  { pat: [1, 1, 0, 1, 1, 0, 1], ch: '2' },
+  { pat: [1, 1, 1, 1, 0, 0, 1], ch: '3' },
+  { pat: [0, 1, 1, 0, 0, 1, 1], ch: '4' },
+  { pat: [1, 0, 1, 1, 0, 1, 1], ch: '5' },
+  { pat: [1, 0, 1, 1, 1, 1, 1], ch: '6' },
+  { pat: [1, 1, 1, 0, 0, 0, 0], ch: '7' },
+  { pat: [1, 1, 1, 0, 0, 1, 0], ch: '7' },
+  { pat: [1, 1, 1, 1, 1, 1, 1], ch: '8' },
+  { pat: [1, 1, 1, 1, 0, 1, 1], ch: '9' }
+];
+
+function clampRoi(roi = DEFAULT_ROI) {
+  const w = Math.min(0.6, Math.max(0.1, Number(roi.w) || DEFAULT_ROI.w));
+  const h = Math.min(0.35, Math.max(0.06, Number(roi.h) || DEFAULT_ROI.h));
+  const x = Math.min(1 - w, Math.max(0, Number(roi.x) ?? DEFAULT_ROI.x));
+  const y = Math.min(1 - h, Math.max(0, Number(roi.y) ?? DEFAULT_ROI.y));
+  return { x: +x.toFixed(2), y: +y.toFixed(2), w: +w.toFixed(2), h: +h.toFixed(2) };
+}
+
+function buildOdoCropDataUrl(canvas, roi = DEFAULT_ROI) {
+  const r = clampRoi(roi);
+  const padX = Math.max(0, r.x - 0.01);
+  const padY = Math.max(0, r.y - 0.02);
+  const padW = Math.min(1 - padX, r.w + 0.03);
+  const padH = Math.min(1 - padY, r.h + 0.04);
+
+  const sx = Math.round(canvas.width * padX);
+  const sy = Math.round(canvas.height * padY);
+  const sw = Math.max(20, Math.round(canvas.width * padW));
+  const sh = Math.max(16, Math.round(canvas.height * padH));
+
+  const crop = document.createElement('canvas');
+  crop.width = sw * 2;
+  crop.height = sh * 2;
+  crop.getContext('2d').drawImage(canvas, sx, sy, sw, sh, 0, 0, crop.width, crop.height);
+  return crop.toDataURL('image/jpeg', 0.9);
+}
+
+function decodeWithThreshold(gray, integ, sw, sh, threshFactor) {
+  const w1 = sw + 1;
+  const r = 12;
+  const bw = new Uint8Array(sw * sh);
+  for (let y = 0; y < sh; y++) {
+    const y1 = Math.max(0, y - r);
+    const y2 = Math.min(sh - 1, y + r);
+    for (let x = 0; x < sw; x++) {
+      const x1 = Math.max(0, x - r);
+      const x2 = Math.min(sw - 1, x + r);
+      const cnt = (x2 - x1 + 1) * (y2 - y1 + 1);
+      const sum = integ[(y2 + 1) * w1 + (x2 + 1)] - integ[y1 * w1 + (x2 + 1)] - integ[(y2 + 1) * w1 + x1] + integ[y1 * w1 + x1];
+      bw[y * sw + x] = gray[y * sw + x] < (sum / cnt) * threshFactor ? 1 : 0;
+    }
+  }
+
+  const rowCounts = new Int32Array(sh);
+  let maxR = 0;
+  for (let y = 0; y < sh; y++) {
+    let s = 0;
+    for (let x = 0; x < sw; x++) s += bw[y * sw + x];
+    rowCounts[y] = s;
+    if (s > maxR) maxR = s;
+  }
+
+  const bands = [];
+  let inB = false;
+  let bStart = 0;
+  const rowMin = Math.max(3, Math.floor(maxR * 0.15));
+  for (let y = 0; y < sh; y++) {
+    if (rowCounts[y] >= rowMin && !inB) {
+      inB = true;
+      bStart = y;
+    } else if (rowCounts[y] < rowMin && inB) {
+      inB = false;
+      bands.push([bStart, y - 1]);
+    }
+  }
+  if (inB) bands.push([bStart, sh - 1]);
+  if (!bands.length) return null;
+
+  const validBands = bands.filter((b) => b[1] - b[0] >= 12 && b[1] - b[0] <= 65);
+  const pickList = validBands.length ? validBands : bands;
+  let bestBand = pickList[0];
+  let bestScore = -1;
+  for (const b of pickList) {
+    let sc = 0;
+    for (let y = b[0]; y <= b[1]; y++) sc += rowCounts[y];
+    if (sc > bestScore) {
+      bestScore = sc;
+      bestBand = b;
+    }
+  }
+  const [by1, by2] = bestBand;
+
+  const segsX = [];
+  let inX = false;
+  let sxStart = 0;
+  for (let x = 0; x < sw; x++) {
+    let colSum = 0;
+    for (let y = by1; y <= by2; y++) colSum += bw[y * sw + x];
+    if (colSum >= 2 && !inX) {
+      inX = true;
+      sxStart = x;
+    } else if (colSum < 2 && inX) {
+      inX = false;
+      if (x - sxStart >= 4) segsX.push([sxStart, x - 1]);
+    }
+  }
+  if (inX && sw - sxStart >= 4) segsX.push([sxStart, sw - 1]);
+
+  const digits = [];
+  for (const [x1, x2] of segsX) {
+    const bwW = x2 - x1 + 1;
+    if (bwW > Math.max(38, sw * 0.18)) continue;
+    let ty1 = by2;
+    let ty2 = by1;
+    for (let y = by1; y <= by2; y++) {
+      for (let x = x1; x <= x2; x++) {
+        if (bw[y * sw + x]) {
+          if (y < ty1) ty1 = y;
+          if (y > ty2) ty2 = y;
+        }
+      }
+    }
+    const bh = ty2 - ty1 + 1;
+    if (bh < 13) continue;
+    if (bwW / bh < 0.36) {
+      digits.push('1');
+      continue;
     }
 
-    function renderList(computed) {
-      const container = document.getElementById('entriesList');
-      const list = [...computed].reverse(); // newest first
+    const dens = (rx1, ry1, rx2, ry2, skew) => {
+      let cnt = 0;
+      let tot = 0;
+      const px1 = Math.floor(x1 + (rx1 + skew) * bwW);
+      const px2 = Math.floor(x1 + (rx2 + skew) * bwW);
+      const py1 = Math.floor(ty1 + ry1 * bh);
+      const py2 = Math.floor(ty1 + ry2 * bh);
+      for (let y = Math.max(ty1, py1); y <= Math.min(ty2, py2); y++) {
+        for (let x = Math.max(x1, px1); x <= Math.min(x2, px2); x++) {
+          tot++;
+          cnt += bw[y * sw + x];
+        }
+      }
+      return tot > 0 ? cnt / tot : 0;
+    };
 
-      if (list.length === 0) {
-        container.innerHTML = `
-          <div class="text-center py-10 border border-dashed border-slate-800 rounded-xl">
-            <p class="text-sm text-slate-300 font-medium">Ready for your first refuel photo</p>
-            <p class="text-xs text-slate-400 mt-1">Tap <strong>Add Photo</strong> above, confirm ODO, and save the litres you filled.</p>
-          </div>
-        `;
-        return;
+    const p = [
+      dens(0.25, 0.0, 0.8, 0.16, 0.08) > 0.24 ? 1 : 0,
+      dens(0.72, 0.14, 0.96, 0.46, 0.05) > 0.24 ? 1 : 0,
+      dens(0.71, 0.54, 0.95, 0.86, -0.05) > 0.24 ? 1 : 0,
+      dens(0.2, 0.84, 0.75, 1.0, -0.08) > 0.24 ? 1 : 0,
+      dens(0.04, 0.54, 0.27, 0.86, -0.05) > 0.24 ? 1 : 0,
+      dens(0.05, 0.14, 0.28, 0.46, 0.05) > 0.24 ? 1 : 0,
+      dens(0.22, 0.42, 0.78, 0.58, 0.0) > 0.24 ? 1 : 0
+    ];
+
+    let matchCh = null;
+    let bestDist = 99;
+    for (const entry of SEG7_TABLE) {
+      let dist = 0;
+      for (let idx = 0; idx < 7; idx++) if (entry.pat[idx] !== p[idx]) dist++;
+      if (dist < bestDist) {
+        bestDist = dist;
+        matchCh = entry.ch;
+      }
+      if (dist === 0) break;
+    }
+    if (matchCh && bestDist <= 1) digits.push(matchCh);
+  }
+
+  if (digits.length >= 5) {
+    const joined = digits.slice(0, 6).join('');
+    const formatted = joined.length === 6 ? `${joined.slice(0, 5)}.${joined.slice(5)}` : joined;
+    const num = parseFloat(formatted);
+    if (!Number.isNaN(num)) return num;
+  }
+  return null;
+}
+
+function decode7SegRegion(canvas, latestOdo = 0, roi = DEFAULT_ROI) {
+  const r = clampRoi(roi);
+  const sx = Math.round(canvas.width * r.x);
+  const sy = Math.round(canvas.height * r.y);
+  const sw = Math.max(24, Math.round(canvas.width * r.w));
+  const sh = Math.max(16, Math.round(canvas.height * r.h));
+
+  const c = document.createElement('canvas');
+  c.width = sw;
+  c.height = sh;
+  const ctx = c.getContext('2d');
+  ctx.drawImage(canvas, sx, sy, sw, sh, 0, 0, sw, sh);
+  const d = ctx.getImageData(0, 0, sw, sh).data;
+
+  const gray = new Uint8Array(sw * sh);
+  for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+    gray[p] = Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
+  }
+
+  const w1 = sw + 1;
+  const integ = new Int32Array(w1 * (sh + 1));
+  for (let y = 0; y < sh; y++) {
+    let rowSum = 0;
+    for (let x = 0; x < sw; x++) {
+      rowSum += gray[y * sw + x];
+      integ[(y + 1) * w1 + (x + 1)] = integ[y * w1 + (x + 1)] + rowSum;
+    }
+  }
+
+  let fallback = null;
+  for (const factor of [0.86, 0.82, 0.90]) {
+    const val = decodeWithThreshold(gray, integ, sw, sh, factor);
+    if (val !== null) {
+      if (fallback === null) fallback = val;
+      if (latestOdo <= 0 || (val >= latestOdo && val <= latestOdo + 3000)) {
+        return val;
+      }
+    }
+  }
+  return fallback;
+}
+
+function detectOdoFromCanvas(canvas, latestOdo = 0, roi = DEFAULT_ROI) {
+  const odoPreviewUrl = buildOdoCropDataUrl(canvas, roi);
+  const odo = decode7SegRegion(canvas, latestOdo, roi);
+  return { odo, odoPreviewUrl };
+}
+
+// --- store.js ---
+
+const STORAGE_KEY = 'mototrack_minimal_v3';
+const SYNC_KEY = 'mototrack_sync_cfg_v1';
+const SETTINGS_KEY = 'mototrack_settings_v1';
+const IDB_NAME = 'MotoTrackDB';
+const IDB_STORE = 'app_state';
+
+function openIdb() {
+  return new Promise((resolve, reject) => {
+    if (!('indexedDB' in window)) return reject(new Error('No IndexedDB'));
+    const req = indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(IDB_STORE)) {
+        db.createObjectStore(IDB_STORE);
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function loadJsonLS(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw) return JSON.parse(raw);
+  } catch (err) {
+    // ignore
+  }
+  return fallback;
+}
+
+function saveJsonLS(key, val) {
+  try {
+    localStorage.setItem(key, JSON.stringify(val));
+  } catch (err) {
+    // ignore
+  }
+}
+
+class MotoStore {
+  constructor() {
+    this.entries = [];
+    this.chartMode = 'mileage'; // 'mileage' | 'odo' | 'cost'
+    this.lastDeleted = null;
+    this.syncCfg = loadJsonLS(SYNC_KEY, { url: '', token: '' });
+    const rawSettings = loadJsonLS(SETTINGS_KEY, {});
+    this.settings = {
+      autoOcr: rawSettings.autoOcr !== false,
+      currency: rawSettings.currency || '₹',
+      roi: clampRoi(rawSettings.roi || DEFAULT_ROI)
+    };
+    this.storageInfo = { persisted: false, usedBytes: 0, quotaBytes: 0, engine: 'IndexedDB' };
+    this.listeners = new Set();
+  }
+
+  subscribe(fn) {
+    this.listeners.add(fn);
+    return () => this.listeners.delete(fn);
+  }
+
+  notify(reason = 'update') {
+    for (const fn of this.listeners) fn(this, reason);
+  }
+
+  async init() {
+    this.entries = await this.#loadEntriesAsync();
+    await this.saveEntries();
+    await this.refreshStorageInfo(true);
+    this.notify('init');
+  }
+
+  async #loadEntriesAsync() {
+    try {
+      const db = await openIdb();
+      const data = await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const req = tx.objectStore(IDB_STORE).get('entries');
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+      if (Array.isArray(data)) return data;
+    } catch (err) {
+      this.storageInfo.engine = 'localStorage';
+    }
+    const ls = loadJsonLS(STORAGE_KEY, null);
+    if (Array.isArray(ls)) return ls;
+    return JSON.parse(JSON.stringify(DEFAULT_ENTRIES));
+  }
+
+  async saveEntries() {
+    try {
+      const db = await openIdb();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(this.entries, 'entries');
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+      this.storageInfo.engine = 'IndexedDB';
+    } catch (err) {
+      this.storageInfo.engine = 'localStorage';
+      saveJsonLS(STORAGE_KEY, this.entries);
+    }
+    await this.refreshStorageInfo(false);
+  }
+
+  async refreshStorageInfo(requestPersist = false) {
+    try {
+      if (navigator.storage) {
+        if (requestPersist && navigator.storage.persist) {
+          this.storageInfo.persisted = await navigator.storage.persist();
+        } else if (navigator.storage.persisted) {
+          this.storageInfo.persisted = await navigator.storage.persisted();
+        }
+        if (navigator.storage.estimate) {
+          const est = await navigator.storage.estimate();
+          this.storageInfo.usedBytes = est.usage || 0;
+          this.storageInfo.quotaBytes = est.quota || 0;
+        }
+      }
+    } catch (err) {
+      // ignore unsupported browsers
+    }
+  }
+
+  updateSettings(patch) {
+    this.settings = {
+      ...this.settings,
+      ...patch,
+      roi: patch.roi ? clampRoi(patch.roi) : this.settings.roi
+    };
+    saveJsonLS(SETTINGS_KEY, this.settings);
+    this.notify('settings');
+  }
+
+  saveSyncCfg(cfg) {
+    this.syncCfg = { url: cfg.url || '', token: cfg.token || '' };
+    saveJsonLS(SYNC_KEY, this.syncCfg);
+    this.notify('sync');
+  }
+
+  setChartMode(mode) {
+    this.chartMode = mode;
+    this.notify('chart');
+  }
+
+  getComputedEntries() {
+    const sorted = [...this.entries].sort((a, b) => {
+      const ta = new Date(a.date).getTime();
+      const tb = new Date(b.date).getTime();
+      if (!Number.isNaN(ta) && !Number.isNaN(tb) && ta !== tb) return ta - tb;
+      return a.odo - b.odo;
+    });
+
+    return sorted.map((item, idx) => {
+      const prev = idx > 0 ? sorted[idx - 1] : null;
+      const isBaseline = idx === 0;
+      const rawDelta = prev ? +(item.odo - prev.odo).toFixed(1) : 0;
+      const deltaKm = prev ? Math.max(0, rawDelta) : 0;
+      const odoWarning = Boolean(prev && rawDelta <= 0);
+
+      let mileage = null;
+      if (prev && deltaKm > 0 && prev.litres && prev.litres > 0) {
+        mileage = +(deltaKm / prev.litres).toFixed(2);
       }
 
-      container.innerHTML = list.map(item => {
-        const testBadge = item.isTest
-          ? `<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-400 text-[10px] font-medium uppercase">Test</span>`
-          : '';
-        const deltaHtml = item.deltaKm > 0
-          ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/25 text-[11px] font-mono-num">+${item.deltaKm.toLocaleString('en-IN')} km</span>`
-          : '';
-        const mileageHtml = item.mileage
-          ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-xs font-bold font-mono-num">${item.mileage} km/L</span>`
-          : (item.deltaKm > 0 ? `<span class="text-[11px] text-slate-500">Add litres to previous photo to see km/L</span>` : `<span class="text-[11px] text-sky-300/90">Baseline photo</span>`);
+      let costPerKm = null;
+      if (prev && deltaKm > 0 && prev.cost && prev.cost > 0) {
+        costPerKm = +(prev.cost / deltaKm).toFixed(2);
+      }
 
-        const litresControlHtml = `
-          <div class="inline-flex items-center gap-1.5 bg-slate-950/80 border border-slate-700/80 rounded-lg px-2 py-1">
-            <span class="text-[11px] text-slate-400">Filled:</span>
-            <input data-inline-litres="${item.id}" type="number" step="0.1" min="0" value="${item.litres ?? ''}" placeholder="0.0" class="w-14 bg-transparent text-xs font-mono-num text-white placeholder-slate-500 focus:outline-none" />
-            <span class="text-[11px] text-slate-400">L</span>
-            <button data-action="save-litres" data-id="${item.id}" type="button" class="px-2 py-0.5 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-semibold transition">Save</button>
+      return {
+        ...item,
+        isBaseline,
+        odoWarning,
+        deltaKm,
+        mileage,
+        costPerKm,
+        prevLitres: prev ? prev.litres : null
+      };
+    });
+  }
+
+  getLatestOdo() {
+    return this.entries.length ? Math.max(...this.entries.map((e) => Number(e.odo) || 0)) : 0;
+  }
+
+  async addEntries(newItems) {
+    this.entries.push(...newItems);
+    await this.saveEntries();
+    this.notify('entries');
+  }
+
+  async updateEntry(id, patch) {
+    const idx = this.entries.findIndex((e) => e.id === id);
+    if (idx === -1) return false;
+    this.entries[idx] = { ...this.entries[idx], ...patch };
+    await this.saveEntries();
+    this.notify('entries');
+    return true;
+  }
+
+  async deleteEntry(id) {
+    const target = this.entries.find((e) => e.id === id);
+    if (!target) return null;
+    this.lastDeleted = target;
+    this.entries = this.entries.filter((e) => e.id !== id);
+    await this.saveEntries();
+    this.notify('entries');
+    return target;
+  }
+
+  async restoreDeleted() {
+    if (!this.lastDeleted) return false;
+    this.entries.push(this.lastDeleted);
+    this.lastDeleted = null;
+    await this.saveEntries();
+    this.notify('entries');
+    return true;
+  }
+
+  async replaceEntries(list) {
+    this.entries = list;
+    await this.saveEntries();
+    this.notify('entries');
+  }
+
+  async resetSamples() {
+    this.entries = JSON.parse(JSON.stringify(DEFAULT_ENTRIES));
+    await this.saveEntries();
+    this.notify('entries');
+  }
+
+  async clearAll() {
+    this.entries = [];
+    await this.saveEntries();
+    this.notify('entries');
+  }
+}
+
+const store = new MotoStore();
+
+// --- components/moto-toast.js ---
+class MotoToast extends HTMLElement {
+  connectedCallback() {
+    this.className = 'toast-container';
+  }
+
+  show(msg, type = 'info', onUndo = null) {
+    const el = document.createElement('div');
+    el.className = `toast-item ${type}`;
+
+    const span = document.createElement('span');
+    span.textContent = msg;
+    el.appendChild(span);
+
+    if (onUndo) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = 'Undo';
+      btn.className = 'btn btn-primary';
+      btn.style.padding = '4px 8px';
+      btn.style.fontSize = '11px';
+      btn.addEventListener('click', () => {
+        onUndo();
+        el.remove();
+      });
+      el.appendChild(btn);
+    }
+
+    this.appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = '0';
+      setTimeout(() => el.remove(), 260);
+    }, onUndo ? 5000 : 3000);
+  }
+}
+
+customElements.define('moto-toast', MotoToast);
+
+// --- components/moto-header.js ---
+
+class MotoHeader extends HTMLElement {
+  connectedCallback() {
+    const isOfflineReady = window.location.protocol !== 'file:' && 'serviceWorker' in navigator;
+    this.innerHTML = `
+      <header class="mt-header">
+        <div class="mt-header-inner">
+          <div class="mt-brand">
+            <div class="mt-brand-badge">${icon('gauge', 20, '#090d16')}</div>
+            <div style="min-width:0">
+              <h1 class="mt-brand-title">
+                <span>MotoTrack</span>
+                <span id="mtNetPill" class="mt-offline-pill">${navigator.onLine ? (isOfflineReady ? 'On-Device PWA' : 'On-Device') : 'Offline Mode'}</span>
+              </h1>
+              <p class="mt-brand-sub">100% On-Device OCR &amp; IndexedDB Storage</p>
+            </div>
           </div>
-        `;
+
+          <div class="mt-actions">
+            <button id="btnOpenSync" type="button" class="btn btn-ghost" title="Device Storage &amp; Sync">
+              ${icon('cloud', 15, '#fbbf24')}
+              <span class="btn-label-sm">Storage</span>
+            </button>
+            <button id="btnBackupJson" type="button" class="btn btn-ghost" title="Download JSON Backup (with photos)">
+              ${icon('shield', 15, '#38bdf8')}
+              <span class="btn-label-sm">Backup</span>
+            </button>
+            <label for="restoreInput" class="btn btn-ghost" title="Restore JSON Backup">
+              ${icon('upload', 15, '#fbbf24')}
+              <span class="btn-label-sm">Restore</span>
+            </label>
+            <input id="restoreInput" type="file" accept=".json,application/json" class="hidden" />
+            <button id="btnExportCsv" type="button" class="btn btn-ghost" title="Export CSV">
+              ${icon('download', 15, '#34d399')}
+              <span class="btn-label-sm">CSV</span>
+            </button>
+            <label for="headerPhotoInput" class="btn btn-primary" title="Add Cluster Photo">
+              ${icon('camera', 15, '#090d16')}
+              <span>Add Photo</span>
+            </label>
+            <input id="headerPhotoInput" type="file" accept="image/*" multiple class="hidden" />
+          </div>
+        </div>
+      </header>
+    `;
+
+    const emit = (name, detail = null) =>
+      this.dispatchEvent(new CustomEvent(name, { bubbles: true, detail }));
+
+    this.querySelector('#btnOpenSync').addEventListener('click', () => emit('moto:open-sync'));
+    this.querySelector('#btnBackupJson').addEventListener('click', () => emit('moto:backup-json'));
+    this.querySelector('#btnExportCsv').addEventListener('click', () => emit('moto:export-csv'));
+    this.querySelector('#restoreInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      if (file) emit('moto:restore-json', { file });
+    });
+    this.querySelector('#headerPhotoInput').addEventListener('change', (e) => {
+      if (e.target.files?.length) emit('moto:files-selected', { files: Array.from(e.target.files) });
+      e.target.value = '';
+    });
+
+    const updateOnlineBadge = () => {
+      const pill = this.querySelector('#mtNetPill');
+      if (!pill) return;
+      pill.textContent = navigator.onLine
+        ? (isOfflineReady ? 'On-Device PWA' : 'On-Device')
+        : 'Offline Mode';
+    };
+    window.addEventListener('online', updateOnlineBadge);
+    window.addEventListener('offline', updateOnlineBadge);
+  }
+}
+
+customElements.define('moto-header', MotoHeader);
+
+// --- components/moto-stats.js ---
+
+class MotoStats extends HTMLElement {
+  connectedCallback() {
+    this.unsub = store.subscribe(() => this.render());
+    this.render();
+  }
+
+  disconnectedCallback() {
+    if (this.unsub) this.unsub();
+  }
+
+  render() {
+    const computed = store.getComputedEntries();
+    const latest = computed[computed.length - 1];
+    const mileageItems = computed.filter((e) => e.mileage !== null && e.mileage > 0);
+    const latestCalc = mileageItems.length ? mileageItems[mileageItems.length - 1] : null;
+    const avgMileage = mileageItems.length
+      ? (mileageItems.reduce((s, e) => s + e.mileage, 0) / mileageItems.length).toFixed(1)
+      : null;
+
+    const totalDist = computed.length >= 2
+      ? Math.max(0, +(computed[computed.length - 1].odo - computed[0].odo).toFixed(1))
+      : 0;
+    const totalLitres = computed.reduce((s, e) => s + (Number(e.litres) || 0), 0);
+    const totalCost = computed.reduce((s, e) => s + (Number(e.cost) || 0), 0);
+    const cur = store.settings.currency || '₹';
+
+    const latestOdoText = latest
+      ? latest.odo.toLocaleString('en-IN', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+      : '—';
+    const latestDateText = latest ? formatDisplayDate(latest.date) : 'No entries yet';
+
+    const thirdMiniLabel = totalCost > 0 ? 'Fuel Spend' : 'Photos';
+    const thirdMiniValue = totalCost > 0 ? `${cur}${Math.round(totalCost).toLocaleString('en-IN')}` : String(computed.length);
+
+    this.innerHTML = `
+      <div class="widget-shell">
+        <div class="widget-head">
+          <div class="live-indicator">
+            <span class="live-dot"></span>
+            <span>Live Mileage Widget</span>
+          </div>
+          <button id="btnManualAdd" type="button" class="btn btn-ghost" style="padding:5px 10px;">
+            ${icon('plus', 14)}
+            <span>Manual</span>
+          </button>
+        </div>
+
+        <div class="kpi-primary-grid">
+          <div class="kpi-box">
+            <div class="kpi-label">Latest Odometer</div>
+            <div class="kpi-value-row">
+              <span class="kpi-value mono">${latestOdoText}</span>
+              <span class="kpi-unit">km</span>
+            </div>
+            <div class="kpi-sub">${latestDateText}</div>
+          </div>
+
+          <div class="kpi-box">
+            <div class="kpi-label">Latest Mileage${avgMileage ? ` · Avg ${avgMileage}` : ''}</div>
+            <div class="kpi-value-row">
+              <span class="kpi-value kpi-value-emerald mono">${latestCalc ? latestCalc.mileage.toFixed(1) : '—'}</span>
+              <span class="kpi-unit">km/L</span>
+            </div>
+            <div class="kpi-sub">${latestCalc ? `${latestCalc.deltaKm} km ÷ ${latestCalc.prevLitres} L` : 'Add litres on prev photo'}</div>
+          </div>
+        </div>
+
+        <div class="kpi-mini-grid">
+          <div class="kpi-mini-item">
+            <div class="kpi-mini-label">Distance</div>
+            <div class="kpi-mini-val amber mono">${totalDist.toLocaleString('en-IN')} km</div>
+          </div>
+          <div class="kpi-mini-item">
+            <div class="kpi-mini-label">Total Fuel</div>
+            <div class="kpi-mini-val mono">${+totalLitres.toFixed(2)} L</div>
+          </div>
+          <div class="kpi-mini-item">
+            <div class="kpi-mini-label">${thirdMiniLabel}</div>
+            <div class="kpi-mini-val mono">${thirdMiniValue}</div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    this.querySelector('#btnManualAdd').addEventListener('click', () => {
+      this.dispatchEvent(new CustomEvent('moto:edit-entry', { bubbles: true, detail: { id: null } }));
+    });
+  }
+}
+
+customElements.define('moto-stats', MotoStats);
+
+// --- components/moto-dropzone.js ---
+
+class MotoDropzone extends HTMLElement {
+  connectedCallback() {
+    this.statusText = 'Test data loaded (3 photos). Enter litres on a photo to test mileage.';
+    this.render();
+  }
+
+  setStatus(text) {
+    this.statusText = text;
+    const el = this.querySelector('#ocrStatusText');
+    if (el) el.textContent = text;
+  }
+
+  render() {
+    this.innerHTML = `
+      <div class="glass-card" style="height:100%;display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Add Refuel Cluster Photo</h2>
+              <p class="section-sub">Formula: <span class="mono" style="color:#cbd5e1;">(Latest ODO − Previous ODO) ÷ Previous Litres</span></p>
+            </div>
+            <label class="toggle-label">
+              <input id="toggleAutoOcr" type="checkbox" ${store.settings.autoOcr ? 'checked' : ''} />
+              <span>Auto-OCR</span>
+            </label>
+          </div>
+
+          <div id="dropZone" class="dropzone-box" role="button" tabindex="0">
+            <div class="dropzone-icon">${icon('imagePlus', 22, '#fbbf24')}</div>
+            <div style="font-size:14px;font-weight:600;color:#e2e8f0;">Tap to select or drop your refuel photo</div>
+            <div style="font-size:12px;color:#94a3b8;margin-top:4px;">Runs 100% offline on-device: reads EXIF date &amp; 7-segment ODO</div>
+            <input id="dropPhotoInput" type="file" accept="image/*" multiple class="hidden" />
+          </div>
+        </div>
+
+        <div class="status-bar">
+          ${icon('sparkles', 16, '#fbbf24')}
+          <span id="ocrStatusText"></span>
+        </div>
+      </div>
+    `;
+
+    this.querySelector('#ocrStatusText').textContent = this.statusText;
+    const input = this.querySelector('#dropPhotoInput');
+    const dz = this.querySelector('#dropZone');
+    const autoToggle = this.querySelector('#toggleAutoOcr');
+
+    const emitFiles = (fileList) => {
+      const files = Array.from(fileList || []);
+      if (files.length) {
+        this.dispatchEvent(new CustomEvent('moto:files-selected', { bubbles: true, detail: { files } }));
+      }
+    };
+
+    autoToggle.addEventListener('change', () => {
+      store.updateSettings({ autoOcr: autoToggle.checked });
+    });
+
+    dz.addEventListener('click', () => input.click());
+    dz.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        input.click();
+      }
+    });
+    input.addEventListener('change', (e) => {
+      emitFiles(e.target.files);
+      e.target.value = '';
+    });
+
+    dz.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dz.classList.add('drop-active');
+    });
+    dz.addEventListener('dragleave', () => dz.classList.remove('drop-active'));
+    dz.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dz.classList.remove('drop-active');
+      emitFiles(e.dataTransfer.files);
+    });
+  }
+}
+
+customElements.define('moto-dropzone', MotoDropzone);
+
+// --- components/moto-chart.js ---
+
+class MotoChart extends HTMLElement {
+  connectedCallback() {
+    this.pointsMeta = [];
+    this.hoverIdx = -1;
+    this.unsub = store.subscribe(() => this.draw());
+    this.onResize = () => this.draw();
+    window.addEventListener('resize', this.onResize);
+    this.renderShell();
+    this.draw();
+  }
+
+  disconnectedCallback() {
+    if (this.unsub) this.unsub();
+    window.removeEventListener('resize', this.onResize);
+  }
+
+  renderShell() {
+    this.innerHTML = `
+      <section class="glass-card">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Trend</h2>
+            <p class="section-sub">Track mileage (km/L), odometer, or fuel cost across refuels</p>
+          </div>
+          <div class="tab-group">
+            <button data-mode="mileage" type="button" class="tab-btn">Mileage (km/L)</button>
+            <button data-mode="odo" type="button" class="tab-btn">Odometer (km)</button>
+            <button data-mode="cost" type="button" class="tab-btn">Cost / km</button>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="trendCanvas" class="chart-canvas"></canvas>
+          <div id="chartTooltip" class="chart-tooltip hidden"></div>
+        </div>
+      </section>
+    `;
+
+    this.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this.hoverIdx = -1;
+        store.setChartMode(btn.dataset.mode);
+      });
+    });
+
+    const canvas = this.querySelector('#trendCanvas');
+    const handlePointer = (clientX) => {
+      if (!this.pointsMeta.length) return;
+      const rect = canvas.getBoundingClientRect();
+      const relX = clientX - rect.left;
+      let best = 0;
+      let bestDist = Infinity;
+      this.pointsMeta.forEach((p, idx) => {
+        const d = Math.abs(p.x - relX);
+        if (d < bestDist) {
+          bestDist = d;
+          best = idx;
+        }
+      });
+      if (bestDist <= 38) {
+        this.hoverIdx = best;
+        this.showTooltip(this.pointsMeta[best]);
+      } else {
+        this.hoverIdx = -1;
+        this.hideTooltip();
+      }
+      this.drawCanvasOnly();
+    };
+
+    canvas.addEventListener('pointermove', (e) => handlePointer(e.clientX));
+    canvas.addEventListener('pointerdown', (e) => handlePointer(e.clientX));
+    canvas.addEventListener('pointerleave', () => {
+      this.hoverIdx = -1;
+      this.hideTooltip();
+      this.drawCanvasOnly();
+    });
+  }
+
+  showTooltip(pt) {
+    const tip = this.querySelector('#chartTooltip');
+    if (!tip) return;
+    tip.textContent = `${pt.label} · ${pt.valueLabel}`;
+    tip.style.left = `${Math.max(48, Math.min(pt.canvasWidth - 48, pt.x))}px`;
+    tip.style.top = `${Math.max(28, pt.y)}px`;
+    tip.classList.remove('hidden');
+  }
+
+  hideTooltip() {
+    const tip = this.querySelector('#chartTooltip');
+    if (tip) tip.classList.add('hidden');
+  }
+
+  draw() {
+    const mode = store.chartMode;
+    this.querySelectorAll('.tab-btn').forEach((btn) => {
+      const m = btn.dataset.mode;
+      btn.className = 'tab-btn';
+      if (m === mode) {
+        btn.classList.add(m === 'mileage' ? 'active-emerald' : m === 'odo' ? 'active-amber' : 'active-sky');
+      }
+    });
+    this.hideTooltip();
+    this.drawCanvasOnly();
+  }
+
+  drawCanvasOnly() {
+    const canvas = this.querySelector('#trendCanvas');
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(260, Math.floor(rect.width || 600));
+    const h = Math.max(180, Math.floor(rect.height || 240));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const computed = store.getComputedEntries();
+    const mode = store.chartMode;
+    const cur = store.settings.currency || '₹';
+
+    let series = [];
+    let stroke = '#10b981';
+    let fillTop = 'rgba(16, 185, 129, 0.28)';
+    let fillBot = 'rgba(16, 185, 129, 0.01)';
+    let emptyMsg = 'Add litres on a photo to plot mileage (km/L)';
+
+    if (mode === 'odo') {
+      stroke = '#f59e0b';
+      fillTop = 'rgba(245, 158, 11, 0.28)';
+      fillBot = 'rgba(245, 158, 11, 0.01)';
+      emptyMsg = 'Add entries to plot odometer progression';
+      series = computed.map((e) => ({
+        xLabel: `${e.odo}`,
+        val: e.odo,
+        valueLabel: `${e.odo.toLocaleString('en-IN')} km`
+      }));
+    } else if (mode === 'cost') {
+      stroke = '#38bdf8';
+      fillTop = 'rgba(56, 189, 248, 0.28)';
+      fillBot = 'rgba(56, 189, 248, 0.01)';
+      emptyMsg = 'Enter fuel cost on a photo to plot cost/km';
+      series = computed
+        .filter((e) => e.costPerKm !== null)
+        .map((e) => ({
+          xLabel: `${e.odo}`,
+          val: e.costPerKm,
+          valueLabel: `${cur}${e.costPerKm.toFixed(2)}/km`
+        }));
+    } else {
+      series = computed
+        .filter((e) => e.mileage !== null)
+        .map((e) => ({
+          xLabel: `${e.odo}`,
+          val: e.mileage,
+          valueLabel: `${e.mileage.toFixed(2)} km/L`
+        }));
+    }
+
+    if (!series.length) {
+      this.pointsMeta = [];
+      ctx.fillStyle = '#64748b';
+      ctx.font = '12px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(emptyMsg, w / 2, h / 2);
+      return;
+    }
+
+    const pad = { top: 20, right: 18, bottom: 30, left: 50 };
+    const plotW = w - pad.left - pad.right;
+    const plotH = h - pad.top - pad.bottom;
+
+    const vals = series.map((s) => s.val);
+    let minV = Math.min(...vals);
+    let maxV = Math.max(...vals);
+    if (minV === maxV) {
+      minV = Math.max(0, minV - 5);
+      maxV = maxV + 5;
+    } else {
+      const margin = (maxV - minV) * 0.16;
+      minV = Math.max(0, minV - margin);
+      maxV = maxV + margin;
+    }
+
+    // Horizontal grid & Y labels
+    const ticks = 4;
+    ctx.font = '11px ui-monospace, monospace';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for (let i = 0; i <= ticks; i++) {
+      const frac = i / ticks;
+      const y = pad.top + plotH * (1 - frac);
+      const val = minV + (maxV - minV) * frac;
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.11)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(pad.left, y);
+      ctx.lineTo(w - pad.right, y);
+      ctx.stroke();
+
+      ctx.fillStyle = '#94a3b8';
+      const label = val >= 1000 ? Math.round(val).toString() : val.toFixed(1);
+      ctx.fillText(label, pad.left - 8, y);
+    }
+
+    // Map data points
+    const pts = series.map((s, i) => {
+      const x = series.length === 1
+        ? pad.left + plotW / 2
+        : pad.left + (i / (series.length - 1)) * plotW;
+      const y = pad.top + plotH * (1 - (s.val - minV) / (maxV - minV));
+      return { x, y, label: `${s.xLabel} km`, valueLabel: s.valueLabel, xLabel: s.xLabel, canvasWidth: w };
+    });
+    this.pointsMeta = pts;
+
+    // Area fill
+    if (pts.length > 1) {
+      const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + plotH);
+      grad.addColorStop(0, fillTop);
+      grad.addColorStop(1, fillBot);
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pad.top + plotH);
+      pts.forEach((p) => ctx.lineTo(p.x, p.y));
+      ctx.lineTo(pts[pts.length - 1].x, pad.top + plotH);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Line stroke
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) {
+        const prev = pts[i - 1];
+        const curPt = pts[i];
+        const midX = (prev.x + curPt.x) / 2;
+        ctx.bezierCurveTo(midX, prev.y, midX, curPt.y, curPt.x, curPt.y);
+      }
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    }
+
+    // X labels (at most 5 evenly spaced)
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '11px ui-monospace, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    const maxLabels = Math.min(5, pts.length);
+    const step = pts.length <= 5 ? 1 : Math.ceil((pts.length - 1) / (maxLabels - 1));
+    for (let i = 0; i < pts.length; i += step) {
+      ctx.fillText(pts[i].xLabel, pts[i].x, pad.top + plotH + 8);
+    }
+
+    // Points
+    pts.forEach((p, idx) => {
+      const isHover = idx === this.hoverIdx;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, isHover ? 6 : 4, 0, Math.PI * 2);
+      ctx.fillStyle = stroke;
+      ctx.fill();
+      if (isHover) {
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+    });
+  }
+}
+
+customElements.define('moto-chart', MotoChart);
+
+// --- components/moto-log.js ---
+
+class MotoLog extends HTMLElement {
+  connectedCallback() {
+    this.unsub = store.subscribe(() => this.render());
+    this.render();
+  }
+
+  disconnectedCallback() {
+    if (this.unsub) this.unsub();
+  }
+
+  render() {
+    const computed = store.getComputedEntries();
+    const list = [...computed].reverse();
+    const cur = store.settings.currency || '₹';
+
+    const listHtml = list.length === 0
+      ? `
+        <div class="empty-state">
+          <div style="font-size:14px;font-weight:600;color:#cbd5e1;">Ready for your first refuel photo</div>
+          <div style="font-size:12px;color:#94a3b8;margin-top:4px;">Tap <strong>Add Photo</strong> above, confirm ODO, and save the litres you filled.</div>
+        </div>
+      `
+      : list.map((item) => {
+        const testBadge = item.isTest ? '<span class="badge badge-test">Test</span>' : '';
+        const deltaHtml = item.deltaKm > 0
+          ? `<span class="badge badge-delta mono">+${item.deltaKm.toLocaleString('en-IN')} km</span>`
+          : '';
+        const mileageHtml = item.isBaseline
+          ? '<span style="font-size:11px;color:#7dd3fc;">Baseline photo</span>'
+          : item.odoWarning
+            ? `<button data-action="edit" data-id="${item.id}" type="button" class="badge badge-warn">Verify ODO (must be &gt; prev)</button>`
+            : item.mileage
+              ? `<span class="badge badge-mileage mono">${item.mileage} km/L</span>`
+              : '<span style="font-size:11px;color:#94a3b8;">Add litres to previous photo to see km/L</span>';
+        const costHtml = item.costPerKm
+          ? `<span class="badge badge-cost mono">${cur}${item.costPerKm.toFixed(2)}/km</span>`
+          : '';
 
         const thumbHtml = item.image
-          ? `<button data-action="zoom" data-id="${item.id}" type="button" class="w-24 h-18 sm:w-28 sm:h-20 rounded-xl overflow-hidden border border-slate-700 bg-slate-950 shrink-0 hover:border-amber-500/60 transition">
-               <img src="${item.image}" alt="Cluster photo" class="w-full h-full object-cover" />
+          ? `<button data-action="zoom" data-id="${item.id}" type="button" class="entry-thumb" title="Zoom cluster photo">
+               <img src="${item.image}" alt="Cluster photo" />
              </button>`
-          : `<div class="w-24 h-18 sm:w-28 sm:h-20 rounded-xl border border-slate-800 bg-slate-900/70 flex items-center justify-center shrink-0 text-slate-600">
-               <i data-lucide="gauge" class="w-6 h-6"></i>
-             </div>`;
+          : `<div class="entry-thumb-placeholder">${icon('gauge', 22, '#475569')}</div>`;
 
         return `
-          <div class="bg-slate-900/70 border border-slate-800/90 hover:border-slate-700 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 transition">
-            <div class="flex items-start sm:items-center gap-3.5 min-w-0">
+          <div class="entry-card">
+            <div class="entry-main">
               ${thumbHtml}
-              <div class="min-w-0 space-y-1.5">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="text-base sm:text-lg font-bold font-mono-num text-white">${item.odo.toLocaleString('en-IN', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} km</span>
+              <div class="entry-info">
+                <div class="entry-badges">
+                  <span class="entry-odo mono">${item.odo.toLocaleString('en-IN', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} km</span>
                   ${testBadge}
                   ${deltaHtml}
                   ${mileageHtml}
+                  ${costHtml}
                 </div>
-                <div class="text-xs text-slate-400">${formatDate(item.date)}</div>
-                <div>${litresControlHtml}</div>
+                <div class="entry-date">${formatDisplayDate(item.date)}</div>
+                <div>
+                  <div class="inline-fuel-bar">
+                    <span style="font-size:11px;color:#94a3b8;">Filled:</span>
+                    <input data-inline-litres="${item.id}" type="number" step="0.01" min="0" value="${item.litres ?? ''}" placeholder="0.0" class="mono" />
+                    <span style="font-size:11px;color:#94a3b8;">L</span>
+                    <span style="font-size:11px;color:#64748b;">·</span>
+                    <span style="font-size:11px;color:#94a3b8;">${cur}</span>
+                    <input data-inline-cost="${item.id}" type="number" step="1" min="0" value="${item.cost ?? ''}" placeholder="Cost" class="mono" style="width:52px;" />
+                    <button data-action="save-fuel" data-id="${item.id}" type="button" class="btn btn-primary" style="padding:3px 9px;font-size:11px;">Save</button>
+                  </div>
+                </div>
               </div>
             </div>
-            <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
-              <button data-action="edit" data-id="${item.id}" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">Edit</button>
-              <button data-action="delete" data-id="${item.id}" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-950/40 transition" title="Delete entry">
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
+            <div class="entry-footer-actions">
+              <button data-action="edit" data-id="${item.id}" type="button" class="btn btn-ghost">Edit</button>
+              <button data-action="delete" data-id="${item.id}" type="button" class="btn-icon btn-icon-danger" title="Delete entry" aria-label="Delete entry">
+                ${icon('trash', 16)}
               </button>
             </div>
           </div>
         `;
       }).join('');
 
-      if (typeof lucide !== 'undefined') lucide.createIcons();
-    }
+    this.innerHTML = `
+      <section class="glass-card">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Refuel Log</h2>
+            <p class="section-sub">Each photo stores the litres you added so the next photo computes mileage automatically.</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button id="btnClearAll" type="button" class="btn btn-danger">Start Fresh</button>
+            <button id="btnResetSamples" type="button" class="btn btn-ghost">Load Test Data</button>
+          </div>
+        </div>
+        <div class="entries-list">${listHtml}</div>
+      </section>
+    `;
 
-    function renderAll() {
-      const computed = getComputedEntries();
-      renderStats(computed);
-      renderChart(computed);
-      renderList(computed);
-    }
+    this.querySelector('#btnClearAll').addEventListener('click', () => {
+      this.dispatchEvent(new CustomEvent('moto:clear-all', { bubbles: true }));
+    });
+    this.querySelector('#btnResetSamples').addEventListener('click', () => {
+      this.dispatchEvent(new CustomEvent('moto:reset-samples', { bubbles: true }));
+    });
 
-    function extractDateFromFilename(name) {
-      if (!name) return null;
-      const m = name.match(/(20\d{2})[-_]?(\d{2})[-_]?(\d{2})[-_]?(\d{2})[-_]?(\d{2})(?:[-_]?(\d{2}))?/);
-      if (m) return `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}`;
-      return null;
-    }
+    this.querySelector('.entries-list').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const action = btn.dataset.action;
+      const id = btn.dataset.id;
 
-    function extractExifDate(arrayBuffer, fallbackMs, filename) {
-      try {
-        const view = new DataView(arrayBuffer);
-        if (view.getUint16(0, false) !== 0xFFD8) return extractDateFromFilename(filename) || toLocalDatetimeInput(fallbackMs);
-        let offset = 2;
-        while (offset < view.byteLength) {
-          const marker = view.getUint16(offset, false);
-          offset += 2;
-          if (marker === 0xFFE1) {
-            if (view.getUint32(offset + 2, false) !== 0x45786966) break;
-            const tiffOffset = offset + 8;
-            const little = view.getUint16(tiffOffset, false) === 0x4949;
-            const firstIfd = view.getUint32(tiffOffset + 4, little);
-            const entriesCount = view.getUint16(tiffOffset + firstIfd, little);
-            let exifIfdPtr = null;
-            for (let i = 0; i < entriesCount; i++) {
-              const ent = tiffOffset + firstIfd + 2 + i * 12;
-              if (view.getUint16(ent, little) === 0x8769) {
-                exifIfdPtr = view.getUint32(ent + 8, little);
-                break;
-              }
-            }
-            if (exifIfdPtr) {
-              const subCount = view.getUint16(tiffOffset + exifIfdPtr, little);
-              for (let i = 0; i < subCount; i++) {
-                const ent = tiffOffset + exifIfdPtr + 2 + i * 12;
-                const tag = view.getUint16(ent, little);
-                if (tag === 0x9003 || tag === 0x9004) {
-                  const valOffset = view.getUint32(ent + 8, little);
-                  let s = '';
-                  for (let j = 0; j < 19; j++) {
-                    s += String.fromCharCode(view.getUint8(tiffOffset + valOffset + j));
-                  }
-                  const m = s.match(/^(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2})/);
-                  if (m) return `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}`;
-                }
-              }
-            }
-            break;
-          } else if ((marker & 0xFF00) !== 0xFF00) {
-            break;
-          } else {
-            offset += view.getUint16(offset, false);
+      if (action === 'edit') {
+        this.dispatchEvent(new CustomEvent('moto:edit-entry', { bubbles: true, detail: { id } }));
+      } else if (action === 'zoom') {
+        this.dispatchEvent(new CustomEvent('moto:zoom-entry', { bubbles: true, detail: { id } }));
+      } else if (action === 'delete') {
+        this.dispatchEvent(new CustomEvent('moto:delete-entry', { bubbles: true, detail: { id } }));
+      } else if (action === 'save-fuel') {
+        const lInput = this.querySelector(`input[data-inline-litres="${id}"]`);
+        const cInput = this.querySelector(`input[data-inline-cost="${id}"]`);
+        const lVal = lInput ? parseFloat(lInput.value) : NaN;
+        const cVal = cInput ? parseFloat(cInput.value) : NaN;
+        this.dispatchEvent(new CustomEvent('moto:save-inline-fuel', {
+          bubbles: true,
+          detail: {
+            id,
+            litres: !Number.isNaN(lVal) && lVal > 0 ? lVal : null,
+            cost: !Number.isNaN(cVal) && cVal > 0 ? cVal : null
           }
-        }
-      } catch (e) {}
-      return extractDateFromFilename(filename) || toLocalDatetimeInput(fallbackMs);
-    }
-
-    function toLocalDatetimeInput(ms) {
-      const d = new Date(ms || Date.now());
-      const pad = n => String(n).padStart(2, '0');
-      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-    }
-
-    function fileToResizedDataUrl(file, maxW = 1100) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const img = new Image();
-          img.onload = () => {
-            const scale = Math.min(1, maxW / img.width);
-            const canvas = document.createElement('canvas');
-            canvas.width = Math.round(img.width * scale);
-            canvas.height = Math.round(img.height * scale);
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve({ dataUrl: canvas.toDataURL('image/jpeg', 0.84), canvas });
-          };
-          img.onerror = reject;
-          img.src = reader.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function detectOdoFromCanvas(canvas) {
-      if (typeof Tesseract === 'undefined') return null;
-      try {
-        const crop = document.createElement('canvas');
-        crop.width = Math.round(canvas.width * 0.42);
-        crop.height = Math.round(canvas.height * 0.30);
-        const cctx = crop.getContext('2d');
-        cctx.filter = 'grayscale(100%) contrast(175%)';
-        cctx.drawImage(
-          canvas,
-          Math.round(canvas.width * 0.56),
-          Math.round(canvas.height * 0.42),
-          crop.width,
-          crop.height,
-          0,
-          0,
-          crop.width,
-          crop.height
-        );
-        const res = await Tesseract.recognize(crop, 'eng', {
-          tessedit_char_whitelist: '0123456789.kmODO '
-        });
-        const text = (res && res.data && res.data.text) ? res.data.text : '';
-        const match = text.replace(/\s+/g, '').match(/(\d{4,6}(?:\.\d)?)/);
-        if (match) return parseFloat(match[1]);
-      } catch (e) {}
-      return null;
-    }
-
-    async function handleFiles(files) {
-      if (!files || !files.length) return;
-      const autoOcr = document.getElementById('toggleAutoOcr').checked;
-      const statusEl = document.getElementById('ocrStatusText');
-      let addedCount = 0;
-      let lastAddedId = null;
-
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        if (!file.type.startsWith('image/')) continue;
-        statusEl.textContent = `Scanning ${i + 1}/${files.length}: ${file.name}...`;
-
-        const buf = await file.arrayBuffer();
-        const dateStr = extractExifDate(buf, file.lastModified, file.name);
-        const { dataUrl, canvas } = await fileToResizedDataUrl(file);
-
-        let odoGuess = null;
-        if (autoOcr) {
-          odoGuess = await detectOdoFromCanvas(canvas);
-        }
-
-        const latestExisting = entries.length ? Math.max(...entries.map(e => e.odo)) : 0;
-        const id = 'img-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
-
-        entries.push({
-          id,
-          odo: odoGuess !== null ? odoGuess : latestExisting,
-          date: dateStr,
-          litres: null,
-          image: dataUrl,
-          isTest: false
-        });
-        addedCount++;
-        lastAddedId = id;
+        }));
       }
+    });
+  }
+}
 
-      if (addedCount > 0) {
-        saveEntries();
-        renderAll();
-        statusEl.textContent = `Imported ${addedCount} photo(s). Confirm ODO and enter litres added.`;
-        showToast(`Imported ${addedCount} photo(s)`, 'success');
-        if (addedCount === 1 && lastAddedId) {
-          openEditModal(lastAddedId);
-        }
+customElements.define('moto-log', MotoLog);
+
+// --- components/moto-entry-modal.js ---
+
+class MotoEntryModal extends HTMLElement {
+  connectedCallback() {
+    this.currentImage = null;
+    this.currentOdoPreview = null;
+    this.showRoi = false;
+    this.render();
+  }
+
+  render() {
+    const cur = store.settings.currency || '₹';
+    const roi = store.settings.roi;
+
+    this.innerHTML = `
+      <div id="entryBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-card">
+          <div class="modal-head">
+            <h3 id="modalTitle" class="modal-title">Confirm ODO &amp; Litres Added</h3>
+            <button id="btnCloseModal" type="button" class="btn-icon" aria-label="Close">${icon('x', 17)}</button>
+          </div>
+
+          <div id="modalImageWrap" class="hidden">
+            <div class="preview-box">
+              <img id="modalPreviewImg" src="" alt="Cluster photo" />
+            </div>
+            <div id="modalOdoZoomWrap" class="zoom-box hidden">
+              <div class="zoom-box-head">
+                <span>ODO Crop Preview</span>
+                <button id="btnToggleRoi" type="button" class="btn btn-ghost" style="padding:3px 7px;font-size:10px;">
+                  ${icon('sliders', 11)}
+                  <span>Adjust Crop</span>
+                </button>
+              </div>
+              <img id="modalOdoZoomImg" src="" alt="ODO zoom" />
+            </div>
+
+            <div id="roiAdjustPanel" class="roi-panel hidden">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:11px;font-weight:600;color:#fcd34d;">Tune ODO Crop Box (saved on-device)</span>
+                <button id="btnRescanOdo" type="button" class="btn btn-primary" style="padding:4px 9px;font-size:11px;">Re-scan ODO</button>
+              </div>
+              <div class="roi-grid">
+                <div class="roi-slider-row">
+                  <label><span>Left (X)</span><span id="roiValX" class="mono">${Math.round(roi.x * 100)}%</span></label>
+                  <input id="roiX" type="range" min="0" max="80" value="${Math.round(roi.x * 100)}" />
+                </div>
+                <div class="roi-slider-row">
+                  <label><span>Top (Y)</span><span id="roiValY" class="mono">${Math.round(roi.y * 100)}%</span></label>
+                  <input id="roiY" type="range" min="0" max="85" value="${Math.round(roi.y * 100)}" />
+                </div>
+                <div class="roi-slider-row">
+                  <label><span>Width</span><span id="roiValW" class="mono">${Math.round(roi.w * 100)}%</span></label>
+                  <input id="roiW" type="range" min="10" max="60" value="${Math.round(roi.w * 100)}" />
+                </div>
+                <div class="roi-slider-row">
+                  <label><span>Height</span><span id="roiValH" class="mono">${Math.round(roi.h * 100)}%</span></label>
+                  <input id="roiH" type="range" min="6" max="35" value="${Math.round(roi.h * 100)}" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <form id="entryForm" class="form-stack">
+            <input type="hidden" id="fieldId" />
+            <div>
+              <label for="fieldOdo" class="field-label">
+                <span>Odometer (km) *</span>
+                <span id="modalOdoBadge" style="font-size:11px;"></span>
+              </label>
+              <input id="fieldOdo" type="number" step="0.1" min="0" required placeholder="e.g. 36084.9" class="field-input mono" />
+            </div>
+
+            <div class="form-grid-2">
+              <div>
+                <label for="fieldLitres" class="field-label" style="color:#fcd34d;">Litres Added (L)</label>
+                <input id="fieldLitres" type="number" step="0.01" min="0" placeholder="e.g. 9.5" class="field-input mono amber-ring" />
+              </div>
+              <div>
+                <label for="fieldCost" class="field-label">Total Paid (${cur}, Optional)</label>
+                <input id="fieldCost" type="number" step="1" min="0" placeholder="e.g. 950" class="field-input mono" />
+              </div>
+            </div>
+
+            <div>
+              <label for="fieldDate" class="field-label">Date &amp; Time *</label>
+              <input id="fieldDate" type="datetime-local" required class="field-input" />
+            </div>
+
+            <p style="margin:0;font-size:11px;color:#94a3b8;line-height:1.45;">
+              Litres saved here compute mileage on your <strong>next</strong> refuel:
+              <span class="mono" style="color:#cbd5e1;">(Next ODO − This ODO) ÷ This Litres</span>.
+            </p>
+
+            <div class="modal-actions">
+              <button id="btnCancelModal" type="button" class="btn btn-ghost">Cancel</button>
+              <button type="submit" class="btn btn-primary">Save</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    `;
+
+    const backdrop = this.querySelector('#entryBackdrop');
+    this.querySelector('#btnCloseModal').addEventListener('click', () => this.close());
+    this.querySelector('#btnCancelModal').addEventListener('click', () => this.close());
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) this.close();
+    });
+
+    this.querySelector('#btnToggleRoi').addEventListener('click', () => {
+      this.showRoi = !this.showRoi;
+      this.querySelector('#roiAdjustPanel').classList.toggle('hidden', !this.showRoi);
+    });
+
+    const syncSliderLabels = () => {
+      const x = Number(this.querySelector('#roiX').value);
+      const y = Number(this.querySelector('#roiY').value);
+      const w = Number(this.querySelector('#roiW').value);
+      const h = Number(this.querySelector('#roiH').value);
+      this.querySelector('#roiValX').textContent = `${x}%`;
+      this.querySelector('#roiValY').textContent = `${y}%`;
+      this.querySelector('#roiValW').textContent = `${w}%`;
+      this.querySelector('#roiValH').textContent = `${h}%`;
+      return clampRoi({ x: x / 100, y: y / 100, w: w / 100, h: h / 100 });
+    };
+
+    const rescanCurrent = async () => {
+      if (!this.currentImage) return;
+      const roiCfg = syncSliderLabels();
+      store.updateSettings({ roi: roiCfg });
+      const canvas = await dataUrlToCanvas(this.currentImage);
+      const res = detectOdoFromCanvas(canvas, 0, roiCfg);
+      this.currentOdoPreview = res.odoPreviewUrl;
+      this.querySelector('#modalOdoZoomImg').src = res.odoPreviewUrl;
+      const badge = this.querySelector('#modalOdoBadge');
+      if (res.odo !== null) {
+        this.querySelector('#fieldOdo').value = res.odo;
+        badge.textContent = `Re-scanned: ${res.odo}`;
+        badge.style.color = '#34d399';
       } else {
-        statusEl.textContent = 'No valid image files found.';
+        badge.textContent = 'No 7-seg match in crop — adjust box';
+        badge.style.color = '#fbbf24';
       }
-    }
+    };
 
-    function openEditModal(id = null) {
-      const modal = document.getElementById('entryModal');
-      const imgWrap = document.getElementById('modalImageWrap');
-      const imgEl = document.getElementById('modalPreviewImg');
-
-      if (id) {
-        const item = entries.find(e => e.id === id);
-        if (!item) return;
-        document.getElementById('modalTitle').textContent = 'Confirm ODO & Litres Added';
-        document.getElementById('fieldId').value = item.id;
-        document.getElementById('fieldOdo').value = item.odo;
-        document.getElementById('fieldLitres').value = item.litres ?? '';
-        document.getElementById('fieldDate').value = item.date;
-
-        if (item.image) {
-          imgEl.src = item.image;
-          imgWrap.classList.remove('hidden');
-        } else {
-          imgWrap.classList.add('hidden');
-        }
-      } else {
-        const latest = entries.length ? Math.max(...entries.map(e => e.odo)) : '';
-        document.getElementById('modalTitle').textContent = 'Add Manual Reading';
-        document.getElementById('fieldId').value = '';
-        document.getElementById('fieldOdo').value = latest;
-        document.getElementById('fieldLitres').value = '';
-        document.getElementById('fieldDate').value = toLocalDatetimeInput(Date.now());
-        imgWrap.classList.add('hidden');
-      }
-
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      setTimeout(() => document.getElementById('fieldLitres').focus(), 60);
-    }
-
-    function closeEditModal() {
-      const modal = document.getElementById('entryModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    document.getElementById('photoInput').addEventListener('change', e => {
-      handleFiles(e.target.files);
-      e.target.value = '';
+    ['#roiX', '#roiY', '#roiW', '#roiH'].forEach((sel) => {
+      this.querySelector(sel).addEventListener('input', syncSliderLabels);
+      this.querySelector(sel).addEventListener('change', rescanCurrent);
     });
+    this.querySelector('#btnRescanOdo').addEventListener('click', rescanCurrent);
 
-    const dropZone = document.getElementById('dropZone');
-    dropZone.addEventListener('click', () => document.getElementById('photoInput').click());
-    dropZone.addEventListener('dragover', e => {
+    this.querySelector('#entryForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      dropZone.classList.add('drop-active');
-    });
-    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drop-active'));
-    dropZone.addEventListener('drop', e => {
-      e.preventDefault();
-      dropZone.classList.remove('drop-active');
-      handleFiles(e.dataTransfer.files);
-    });
+      const id = this.querySelector('#fieldId').value;
+      const odo = parseFloat(this.querySelector('#fieldOdo').value);
+      const date = this.querySelector('#fieldDate').value;
+      const litresRaw = this.querySelector('#fieldLitres').value;
+      const costRaw = this.querySelector('#fieldCost').value;
 
-    document.getElementById('btnManualAdd').addEventListener('click', () => openEditModal(null));
-    document.getElementById('btnCloseModal').addEventListener('click', closeEditModal);
-    document.getElementById('btnCancelModal').addEventListener('click', closeEditModal);
-
-    document.getElementById('entryForm').addEventListener('submit', e => {
-      e.preventDefault();
-      const id = document.getElementById('fieldId').value;
-      const odo = parseFloat(document.getElementById('fieldOdo').value);
-      const date = document.getElementById('fieldDate').value;
-      const litresRaw = document.getElementById('fieldLitres').value;
-
-      if (isNaN(odo) || odo < 0) {
-        showToast('Enter a valid odometer reading', 'warn');
+      if (Number.isNaN(odo) || odo < 0) {
+        this.dispatchEvent(new CustomEvent('moto:toast', {
+          bubbles: true,
+          detail: { msg: 'Enter a valid odometer reading', type: 'warn' }
+        }));
         return;
       }
 
       const payload = {
         odo: +odo.toFixed(1),
         date,
-        litres: litresRaw !== '' ? parseFloat(litresRaw) : null
+        litres: litresRaw !== '' ? parseFloat(litresRaw) : null,
+        cost: costRaw !== '' ? parseFloat(costRaw) : null,
+        odoPreview: this.currentOdoPreview || undefined
       };
 
       if (id) {
-        const idx = entries.findIndex(x => x.id === id);
-        if (idx !== -1) entries[idx] = { ...entries[idx], ...payload };
-        showToast('Saved reading & litres', 'success');
+        await store.updateEntry(id, payload);
+        this.dispatchEvent(new CustomEvent('moto:toast', {
+          bubbles: true,
+          detail: { msg: 'Saved reading & fuel details', type: 'success' }
+        }));
       } else {
-        entries.push({
-          id: 'man-' + Date.now(),
+        await store.addEntries([{
+          id: `man-${Date.now()}`,
           ...payload,
           image: null,
           isTest: false
+        }]);
+        this.dispatchEvent(new CustomEvent('moto:toast', {
+          bubbles: true,
+          detail: { msg: 'Added manual reading', type: 'success' }
+        }));
+      }
+      this.close();
+    });
+  }
+
+  open(id = null) {
+    const backdrop = this.querySelector('#entryBackdrop');
+    const imgWrap = this.querySelector('#modalImageWrap');
+    const imgEl = this.querySelector('#modalPreviewImg');
+    const zoomWrap = this.querySelector('#modalOdoZoomWrap');
+    const zoomImg = this.querySelector('#modalOdoZoomImg');
+    const badge = this.querySelector('#modalOdoBadge');
+
+    this.showRoi = false;
+    this.querySelector('#roiAdjustPanel').classList.add('hidden');
+    const r = store.settings.roi;
+    this.querySelector('#roiX').value = Math.round(r.x * 100);
+    this.querySelector('#roiY').value = Math.round(r.y * 100);
+    this.querySelector('#roiW').value = Math.round(r.w * 100);
+    this.querySelector('#roiH').value = Math.round(r.h * 100);
+    this.querySelector('#roiValX').textContent = `${Math.round(r.x * 100)}%`;
+    this.querySelector('#roiValY').textContent = `${Math.round(r.y * 100)}%`;
+    this.querySelector('#roiValW').textContent = `${Math.round(r.w * 100)}%`;
+    this.querySelector('#roiValH').textContent = `${Math.round(r.h * 100)}%`;
+
+    let focusOdo = false;
+    if (id) {
+      const item = store.entries.find((e) => e.id === id);
+      if (!item) return;
+      this.currentImage = item.image || null;
+      this.currentOdoPreview = item.odoPreview || null;
+      this.querySelector('#modalTitle').textContent = 'Confirm ODO & Litres Added';
+      this.querySelector('#fieldId').value = item.id;
+      this.querySelector('#fieldOdo').value = item.odo;
+      this.querySelector('#fieldLitres').value = item.litres ?? '';
+      this.querySelector('#fieldCost').value = item.cost ?? '';
+      this.querySelector('#fieldDate').value = item.date;
+
+      if (item.image) {
+        imgEl.src = item.image;
+        imgWrap.classList.remove('hidden');
+        if (item.odoPreview) {
+          zoomImg.src = item.odoPreview;
+          zoomWrap.classList.remove('hidden');
+        } else {
+          zoomWrap.classList.remove('hidden');
+          dataUrlToCanvas(item.image).then((canvas) => {
+            const res = detectOdoFromCanvas(canvas, 0, store.settings.roi);
+            zoomImg.src = res.odoPreviewUrl;
+          }).catch(() => zoomWrap.classList.add('hidden'));
+        }
+        badge.textContent = item.ocrNeedsCheck ? 'Could not auto-read — verify or adjust crop' : 'Auto-read on-device';
+        badge.style.color = item.ocrNeedsCheck ? '#fbbf24' : '#34d399';
+      } else {
+        imgWrap.classList.add('hidden');
+        badge.textContent = '';
+      }
+      focusOdo = Boolean(item.ocrNeedsCheck);
+    } else {
+      this.currentImage = null;
+      this.currentOdoPreview = null;
+      const latest = store.getLatestOdo();
+      this.querySelector('#modalTitle').textContent = 'Add Manual Reading';
+      this.querySelector('#fieldId').value = '';
+      this.querySelector('#fieldOdo').value = latest || '';
+      this.querySelector('#fieldLitres').value = '';
+      this.querySelector('#fieldCost').value = '';
+      this.querySelector('#fieldDate').value = toLocalDatetimeInput(Date.now());
+      imgWrap.classList.add('hidden');
+      badge.textContent = '';
+    }
+
+    backdrop.classList.remove('hidden');
+    setTimeout(() => {
+      const target = focusOdo ? this.querySelector('#fieldOdo') : this.querySelector('#fieldLitres');
+      target.focus();
+      if (focusOdo) target.select();
+    }, 50);
+  }
+
+  close() {
+    this.querySelector('#entryBackdrop').classList.add('hidden');
+  }
+}
+
+customElements.define('moto-entry-modal', MotoEntryModal);
+
+// --- components/moto-sync-modal.js ---
+
+function formatBytes(bytes) {
+  if (!bytes) return '0 KB';
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+class MotoSyncModal extends HTMLElement {
+  connectedCallback() {
+    this.render();
+  }
+
+  render() {
+    this.innerHTML = `
+      <div id="syncBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
+        <div class="modal-card">
+          <div class="modal-head">
+            <div style="display:flex;align-items:center;gap:8px;">
+              ${icon('hardDrive', 18, '#fbbf24')}
+              <h3 id="syncModalTitle" class="modal-title">On-Device Storage &amp; Sync</h3>
+            </div>
+            <button id="btnCloseSyncModal" type="button" class="btn-icon" aria-label="Close">${icon('x', 17)}</button>
+          </div>
+
+          <div class="storage-box" style="margin-bottom:14px;">
+            <div style="color:#f1f5f9;font-weight:600;">Local Device Status</div>
+            <div id="storageEngineRow">Engine: IndexedDB</div>
+            <div id="storageUsageRow">Usage: Calculating...</div>
+            <div id="storagePersistRow">Persistence: Checking...</div>
+            <div style="margin-top:4px;">
+              <button id="btnResetRoi" type="button" class="btn btn-ghost" style="padding:5px 9px;font-size:11px;">Reset ODO Crop to TVS Apache Default</button>
+            </div>
+          </div>
+
+          <form id="syncForm" class="form-stack">
+            <div>
+              <label for="fieldSyncUrl" class="field-label">Optional Personal Server / Cloud Endpoint (HTTPS)</label>
+              <input id="fieldSyncUrl" type="url" placeholder="https://your-server.example.com/api/mototrack" class="field-input mono" style="font-size:12px;" />
+            </div>
+            <div>
+              <label for="fieldSyncToken" class="field-label">API Key / Bearer Token (Optional)</label>
+              <input id="fieldSyncToken" type="password" placeholder="Optional auth token" class="field-input mono" style="font-size:12px;" />
+            </div>
+
+            <div class="storage-box" style="font-size:11px;">
+              <div style="font-weight:600;color:#e2e8f0;">Optional Sync API Contract:</div>
+              <div>• <strong>Push:</strong> <code style="color:#34d399;">POST</code> JSON <code style="color:#cbd5e1;">{ app: "MotoTrack", entries: [...] }</code></div>
+              <div>• <strong>Pull:</strong> <code style="color:#38bdf8;">GET</code> returning <code style="color:#cbd5e1;">{ entries: [...] }</code></div>
+            </div>
+
+            <div id="syncStatusMsg" style="font-size:12px;color:#94a3b8;">Mode: 100% On-Device</div>
+
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding-top:4px;">
+              <div style="display:flex;gap:8px;">
+                <button id="btnPushSync" type="button" class="btn btn-emerald">Push Backup</button>
+                <button id="btnPullSync" type="button" class="btn btn-sky">Pull Restore</button>
+              </div>
+              <button type="submit" class="btn btn-primary">Save Endpoint</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    `;
+
+    const backdrop = this.querySelector('#syncBackdrop');
+    this.querySelector('#btnCloseSyncModal').addEventListener('click', () => this.close());
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) this.close();
+    });
+
+    this.querySelector('#btnResetRoi').addEventListener('click', () => {
+      store.updateSettings({ roi: DEFAULT_ROI });
+      this.toast('Reset ODO crop to default', 'success');
+    });
+
+    this.querySelector('#syncForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const url = this.querySelector('#fieldSyncUrl').value.trim();
+      const token = this.querySelector('#fieldSyncToken').value.trim();
+      store.saveSyncCfg({ url, token });
+      this.querySelector('#syncStatusMsg').textContent = url
+        ? `Saved endpoint: ${url}`
+        : 'Mode: 100% On-Device';
+      this.toast(url ? 'Sync endpoint saved' : 'Switched to local-only mode', 'success');
+    });
+
+    this.querySelector('#btnPushSync').addEventListener('click', async () => {
+      const url = this.querySelector('#fieldSyncUrl').value.trim();
+      const token = this.querySelector('#fieldSyncToken').value.trim();
+      if (!url || !url.startsWith('https://')) {
+        this.toast('Enter a valid https:// endpoint URL first', 'warn');
+        return;
+      }
+      store.saveSyncCfg({ url, token });
+      const statusEl = this.querySelector('#syncStatusMsg');
+      statusEl.textContent = 'Pushing backup to server...';
+      try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (token) headers.Authorization = `Bearer ${token}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            app: 'MotoTrack',
+            version: 2,
+            exportedAt: new Date().toISOString(),
+            entries: store.entries
+          })
         });
-        showToast('Added reading', 'success');
-      }
-
-      saveEntries();
-      closeEditModal();
-      renderAll();
-    });
-
-    document.getElementById('entriesList').addEventListener('click', e => {
-      const btn = e.target.closest('button[data-action]');
-      if (!btn) return;
-      const action = btn.dataset.action;
-      const id = btn.dataset.id;
-
-      if (action === 'edit') openEditModal(id);
-      if (action === 'save-litres') {
-        const input = document.querySelector(`input[data-inline-litres="${id}"]`);
-        const val = input ? parseFloat(input.value) : NaN;
-        const idx = entries.findIndex(x => x.id === id);
-        if (idx !== -1) {
-          entries[idx].litres = !isNaN(val) && val > 0 ? val : null;
-          saveEntries();
-          renderAll();
-          showToast(entries[idx].litres ? `Saved ${entries[idx].litres} L for next mileage calc` : 'Cleared litres', 'success');
-        }
-      }
-      if (action === 'delete') {
-        entries = entries.filter(x => x.id !== id);
-        saveEntries();
-        renderAll();
-        showToast('Entry deleted', 'info');
-      }
-      if (action === 'zoom') {
-        const item = entries.find(x => x.id === id);
-        if (item && item.image) {
-          document.getElementById('lightboxImg').src = item.image;
-          const lb = document.getElementById('lightboxModal');
-          lb.classList.remove('hidden');
-          lb.classList.add('flex');
-        }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        statusEl.textContent = `Pushed ${store.entries.length} entries successfully.`;
+        this.toast('Pushed backup to server', 'success');
+      } catch (err) {
+        statusEl.textContent = `Sync failed: ${err.message}`;
+        this.toast('Could not reach server endpoint', 'warn');
       }
     });
 
-    document.getElementById('btnCloseLightbox').addEventListener('click', () => {
-      const lb = document.getElementById('lightboxModal');
-      lb.classList.add('hidden');
-      lb.classList.remove('flex');
+    this.querySelector('#btnPullSync').addEventListener('click', async () => {
+      const url = this.querySelector('#fieldSyncUrl').value.trim();
+      const token = this.querySelector('#fieldSyncToken').value.trim();
+      if (!url || !url.startsWith('https://')) {
+        this.toast('Enter a valid https:// endpoint URL first', 'warn');
+        return;
+      }
+      store.saveSyncCfg({ url, token });
+      const statusEl = this.querySelector('#syncStatusMsg');
+      statusEl.textContent = 'Pulling data from server...';
+      try {
+        const headers = {};
+        if (token) headers.Authorization = `Bearer ${token}`;
+        const res = await fetch(url, { method: 'GET', headers });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const list = Array.isArray(data) ? data : data.entries;
+        if (!Array.isArray(list)) throw new Error('Invalid response format');
+        await store.replaceEntries(list);
+        statusEl.textContent = `Restored ${store.entries.length} entries from server.`;
+        this.toast(`Restored ${store.entries.length} entries`, 'success');
+      } catch (err) {
+        statusEl.textContent = `Pull failed: ${err.message}`;
+        this.toast('Could not pull from server', 'warn');
+      }
     });
+  }
 
-    document.getElementById('tabChartMileage').addEventListener('click', () => {
-      chartMode = 'mileage';
-      document.getElementById('tabChartMileage').className = 'px-3 py-1 rounded-md text-xs font-medium bg-emerald-500 text-slate-950 transition';
-      document.getElementById('tabChartOdo').className = 'px-3 py-1 rounded-md text-xs font-medium text-slate-300 hover:text-white transition';
-      renderChart(getComputedEntries());
-    });
+  toast(msg, type = 'info') {
+    this.dispatchEvent(new CustomEvent('moto:toast', { bubbles: true, detail: { msg, type } }));
+  }
 
-    document.getElementById('tabChartOdo').addEventListener('click', () => {
-      chartMode = 'odo';
-      document.getElementById('tabChartOdo').className = 'px-3 py-1 rounded-md text-xs font-medium bg-amber-500 text-slate-950 transition';
-      document.getElementById('tabChartMileage').className = 'px-3 py-1 rounded-md text-xs font-medium text-slate-300 hover:text-white transition';
-      renderChart(getComputedEntries());
-    });
+  async open() {
+    await store.refreshStorageInfo(true);
+    const info = store.storageInfo;
+    this.querySelector('#storageEngineRow').textContent = `Engine: ${info.engine} (${store.entries.length} entries)`;
+    this.querySelector('#storageUsageRow').textContent = info.quotaBytes
+      ? `Device Usage: ${formatBytes(info.usedBytes)} of ${formatBytes(info.quotaBytes)}`
+      : 'Device Usage: Local browser storage';
+    this.querySelector('#storagePersistRow').textContent = `OS Eviction Protection: ${info.persisted ? 'Granted (Persistent)' : 'Best-effort (use Backup JSON periodically)'}`;
 
-    document.getElementById('btnClearAll').addEventListener('click', () => {
-      entries = [];
-      saveEntries();
-      renderAll();
-      document.getElementById('ocrStatusText').textContent = 'Cleared! Add your next refuel photo to start fresh.';
-      showToast('Started fresh — ready for your next photo', 'info');
-    });
+    this.querySelector('#fieldSyncUrl').value = store.syncCfg.url || '';
+    this.querySelector('#fieldSyncToken').value = store.syncCfg.token || '';
+    this.querySelector('#syncStatusMsg').textContent = store.syncCfg.url
+      ? `Endpoint configured: ${store.syncCfg.url}`
+      : 'Mode: 100% On-Device';
 
-    document.getElementById('btnResetSamples').addEventListener('click', () => {
-      entries = JSON.parse(JSON.stringify(DEFAULT_ENTRIES));
-      saveEntries();
-      renderAll();
-      document.getElementById('ocrStatusText').textContent = 'Test data loaded (3 photos). Enter litres on a photo to test mileage.';
-      showToast('Loaded 3 test photos', 'info');
-    });
+    this.querySelector('#syncBackdrop').classList.remove('hidden');
+  }
 
-    document.getElementById('btnExportCsv').addEventListener('click', () => {
-      const computed = getComputedEntries();
-      const header = ['Date', 'ODO_km', 'Delta_km', 'Litres_Added', 'Mileage_kmL'];
-      const rows = computed.map(e => [
-        e.date,
-        e.odo,
-        e.deltaKm,
-        e.litres ?? '',
-        e.mileage ?? ''
-      ].join(','));
-      const csv = [header.join(','), ...rows].join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'mototrack_mileage_log.csv';
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('Exported CSV', 'success');
-    });
+  close() {
+    this.querySelector('#syncBackdrop').classList.add('hidden');
+  }
+}
 
-    window.addEventListener('DOMContentLoaded', () => {
-      renderAll();
-      if (typeof lucide !== 'undefined') lucide.createIcons();
+customElements.define('moto-sync-modal', MotoSyncModal);
+
+// --- components/moto-lightbox.js ---
+
+class MotoLightbox extends HTMLElement {
+  connectedCallback() {
+    this.innerHTML = `
+      <div id="lightboxBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Cluster photo preview">
+        <div class="lightbox-inner">
+          <button id="btnCloseLightbox" type="button" class="btn btn-ghost lightbox-close" aria-label="Close preview">
+            ${icon('x', 18)}
+          </button>
+          <img id="lightboxImg" src="" alt="Full cluster photo" class="lightbox-img" />
+        </div>
+      </div>
+    `;
+
+    const backdrop = this.querySelector('#lightboxBackdrop');
+    this.querySelector('#btnCloseLightbox').addEventListener('click', () => this.close());
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) this.close();
     });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !backdrop.classList.contains('hidden')) this.close();
+    });
+  }
+
+  open(src) {
+    if (!src) return;
+    this.querySelector('#lightboxImg').src = src;
+    this.querySelector('#lightboxBackdrop').classList.remove('hidden');
+  }
+
+  close() {
+    this.querySelector('#lightboxBackdrop').classList.add('hidden');
+  }
+}
+
+customElements.define('moto-lightbox', MotoLightbox);
+
+// --- app.js ---
+
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+async function handleFiles(files, dropzoneEl, entryModalEl, toastEl) {
+  const images = (files || []).filter((f) => f.type.startsWith('image/'));
+  if (!images.length) {
+    dropzoneEl.setStatus('No valid image files found.');
+    return;
+  }
+
+  const autoOcr = store.settings.autoOcr;
+  const newItems = [];
+
+  for (let i = 0; i < images.length; i++) {
+    const file = images[i];
+    dropzoneEl.setStatus(`Scanning ${i + 1}/${images.length}: ${file.name}...`);
+    const buf = await file.arrayBuffer();
+    const dateStr = extractExifDate(buf, file.lastModified, file.name);
+    const { dataUrl, canvas } = await fileToResizedDataUrl(file);
+    const latestExisting = store.getLatestOdo();
+
+    let odoGuess = null;
+    let odoPreviewUrl = null;
+    if (autoOcr) {
+      const res = detectOdoFromCanvas(canvas, latestExisting, store.settings.roi);
+      odoGuess = res.odo;
+      odoPreviewUrl = res.odoPreviewUrl;
+    }
+
+    const id = `img-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    newItems.push({
+      id,
+      odo: odoGuess !== null ? odoGuess : latestExisting,
+      date: dateStr,
+      litres: null,
+      cost: null,
+      image: dataUrl,
+      odoPreview: odoPreviewUrl,
+      ocrNeedsCheck: odoGuess === null,
+      isTest: false
+    });
+  }
+
+  await store.addEntries(newItems);
+  dropzoneEl.setStatus(`Imported ${newItems.length} photo(s). Confirm ODO and enter litres added.`);
+  toastEl.show(`Imported ${newItems.length} photo(s)`, 'success');
+  if (newItems.length === 1) {
+    entryModalEl.open(newItems[0].id);
+  }
+}
+
+async function boot() {
+  const toastEl = document.querySelector('moto-toast');
+  const dropzoneEl = document.querySelector('moto-dropzone');
+  const entryModalEl = document.querySelector('moto-entry-modal');
+  const syncModalEl = document.querySelector('moto-sync-modal');
+  const lightboxEl = document.querySelector('moto-lightbox');
+
+  await store.init();
+
+  document.addEventListener('moto:toast', (e) => {
+    toastEl.show(e.detail.msg, e.detail.type || 'info');
+  });
+
+  document.addEventListener('moto:files-selected', (e) => {
+    handleFiles(e.detail.files, dropzoneEl, entryModalEl, toastEl);
+  });
+
+  document.addEventListener('moto:edit-entry', (e) => {
+    entryModalEl.open(e.detail.id ?? null);
+  });
+
+  document.addEventListener('moto:open-sync', () => {
+    syncModalEl.open();
+  });
+
+  document.addEventListener('moto:zoom-entry', (e) => {
+    const item = store.entries.find((x) => x.id === e.detail.id);
+    if (item?.image) lightboxEl.open(item.image);
+  });
+
+  document.addEventListener('moto:save-inline-fuel', async (e) => {
+    const { id, litres, cost } = e.detail;
+    await store.updateEntry(id, { litres, cost });
+    toastEl.show(litres ? `Saved ${litres} L for next mileage calc` : 'Updated fuel entry', 'success');
+  });
+
+  document.addEventListener('moto:delete-entry', async (e) => {
+    const removed = await store.deleteEntry(e.detail.id);
+    if (removed) {
+      toastEl.show('Entry deleted', 'info', async () => {
+        await store.restoreDeleted();
+        toastEl.show('Restored entry', 'success');
+      });
+    }
+  });
+
+  document.addEventListener('moto:clear-all', async () => {
+    await store.clearAll();
+    dropzoneEl.setStatus('Cleared! Add your next refuel photo to start fresh.');
+    toastEl.show('Started fresh — ready for your next photo', 'info');
+  });
+
+  document.addEventListener('moto:reset-samples', async () => {
+    await store.resetSamples();
+    dropzoneEl.setStatus('Test data loaded (3 photos). Enter litres on a photo to test mileage.');
+    toastEl.show('Loaded 3 test photos', 'info');
+  });
+
+  document.addEventListener('moto:export-csv', () => {
+    const computed = store.getComputedEntries();
+    const header = ['Date', 'ODO_km', 'Delta_km', 'Litres_Added', 'Mileage_kmL', 'Cost', 'Cost_Per_km'];
+    const rows = computed.map((e) => [
+      e.date,
+      e.odo,
+      e.deltaKm,
+      e.litres ?? '',
+      e.mileage ?? '',
+      e.cost ?? '',
+      e.costPerKm ?? ''
+    ].join(','));
+    const csv = [header.join(','), ...rows].join('\n');
+    downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), 'mototrack_mileage_log.csv');
+    toastEl.show('Exported CSV', 'success');
+  });
+
+  document.addEventListener('moto:backup-json', () => {
+    const payload = JSON.stringify({
+      app: 'MotoTrack',
+      version: 2,
+      exportedAt: new Date().toISOString(),
+      settings: store.settings,
+      entries: store.entries
+    }, null, 2);
+    downloadBlob(
+      new Blob([payload], { type: 'application/json' }),
+      `mototrack_backup_${new Date().toISOString().slice(0, 10)}.json`
+    );
+    toastEl.show('Full backup downloaded (readings + photos)', 'success');
+  });
+
+  document.addEventListener('moto:restore-json', async (e) => {
+    try {
+      const text = await e.detail.file.text();
+      const parsed = JSON.parse(text);
+      const list = Array.isArray(parsed) ? parsed : parsed.entries;
+      if (!Array.isArray(list)) throw new Error('Invalid backup');
+      if (parsed.settings) store.updateSettings(parsed.settings);
+      await store.replaceEntries(list);
+      toastEl.show(`Restored ${store.entries.length} entries`, 'success');
+    } catch (err) {
+      toastEl.show('Could not read backup file', 'warn');
+    }
+  });
+
+  if (window.location.protocol !== 'file:' && window.location.protocol !== 'content:' && 'serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+}
+
+window.addEventListener('DOMContentLoaded', boot);
+})();
   </script>
 </body>
 </html>
