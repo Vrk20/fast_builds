@@ -160,18 +160,35 @@ class MotoChart extends HTMLElement {
         }));
     }
 
-    if (!series.length) {
-      this.pointsMeta = [];
-      ctx.fillStyle = '#64748b';
-      ctx.font = '12px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(emptyMsg, w / 2, h / 2);
-      return;
-    }
-
     const pad = { top: 20, right: 18, bottom: 30, left: 50 };
     const plotW = w - pad.left - pad.right;
     const plotH = h - pad.top - pad.bottom;
+
+    if (!series.length) {
+      this.pointsMeta = [];
+      ctx.font = '11px ui-monospace, monospace';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i <= 4; i++) {
+        const y = pad.top + plotH * (1 - i / 4);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.11)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(w - pad.right, y);
+        ctx.stroke();
+        ctx.fillStyle = '#64748b';
+        ctx.fillText((i * 10).toString(), pad.left - 8, y);
+      }
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '12px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(emptyMsg, pad.left + plotW / 2, pad.top + plotH / 2);
+      ctx.font = '11px ui-monospace, monospace';
+      ctx.fillStyle = '#64748b';
+      ctx.fillText('Waiting for data', pad.left + plotW / 2, pad.top + plotH + 14);
+      return;
+    }
 
     const vals = series.map((s) => s.val);
     let minV = Math.min(...vals);

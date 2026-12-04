@@ -133,7 +133,7 @@ class MotoEntryModal extends HTMLElement {
       const roiCfg = syncSliderLabels();
       store.updateSettings({ roi: roiCfg });
       const canvas = await dataUrlToCanvas(this.currentImage);
-      const res = detectOdoFromCanvas(canvas, 0, roiCfg);
+      const res = await detectOdoFromCanvas(canvas, 0, roiCfg);
       this.currentOdoPreview = res.odoPreviewUrl;
       this.querySelector('#modalOdoZoomImg').src = res.odoPreviewUrl;
       const badge = this.querySelector('#modalOdoBadge');
@@ -240,8 +240,8 @@ class MotoEntryModal extends HTMLElement {
           zoomWrap.classList.remove('hidden');
         } else {
           zoomWrap.classList.remove('hidden');
-          dataUrlToCanvas(item.image).then((canvas) => {
-            const res = detectOdoFromCanvas(canvas, 0, store.settings.roi);
+          dataUrlToCanvas(item.image).then(async (canvas) => {
+            const res = await detectOdoFromCanvas(canvas, 0, store.settings.roi);
             zoomImg.src = res.odoPreviewUrl;
           }).catch(() => zoomWrap.classList.add('hidden'));
         }

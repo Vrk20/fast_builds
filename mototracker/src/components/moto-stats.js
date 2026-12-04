@@ -33,8 +33,9 @@ class MotoStats extends HTMLElement {
       : '—';
     const latestDateText = latest ? formatDisplayDate(latest.date) : 'No entries yet';
 
-    const thirdMiniLabel = totalCost > 0 ? 'Fuel Spend' : 'Photos';
-    const thirdMiniValue = totalCost > 0 ? `${cur}${Math.round(totalCost).toLocaleString('en-IN')}` : String(computed.length);
+    const spendLine = totalCost > 0
+      ? `<div style="text-align:center;font-size:11px;color:#7dd3fc;">Total Fuel Spend: <span class="mono" style="font-weight:700;">${cur}${Math.round(totalCost).toLocaleString('en-IN')}</span></div>`
+      : '';
 
     this.innerHTML = `
       <div class="widget-shell">
@@ -79,10 +80,11 @@ class MotoStats extends HTMLElement {
             <div class="kpi-mini-val mono">${+totalLitres.toFixed(2)} L</div>
           </div>
           <div class="kpi-mini-item">
-            <div class="kpi-mini-label">${thirdMiniLabel}</div>
-            <div class="kpi-mini-val mono">${thirdMiniValue}</div>
+            <div class="kpi-mini-label">Photos</div>
+            <div class="kpi-mini-val mono">${computed.length}</div>
           </div>
         </div>
+        ${spendLine}
       </div>
     `;
 

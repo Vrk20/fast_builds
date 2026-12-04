@@ -13,14 +13,14 @@ class MotoHeader extends HTMLElement {
                 <span>MotoTrack</span>
                 <span id="mtNetPill" class="mt-offline-pill">${navigator.onLine ? (isOfflineReady ? 'On-Device PWA' : 'On-Device') : 'Offline Mode'}</span>
               </h1>
-              <p class="mt-brand-sub">100% On-Device OCR &amp; IndexedDB Storage</p>
+              <p class="mt-brand-sub">Local-First • On-Device OCR &amp; Cloud Sync Ready</p>
             </div>
           </div>
 
           <div class="mt-actions">
-            <button id="btnOpenSync" type="button" class="btn btn-ghost" title="Device Storage &amp; Sync">
+            <button id="btnOpenSync" type="button" class="btn btn-ghost" title="Device Storage &amp; Cloud Sync">
               ${icon('cloud', 15, '#fbbf24')}
-              <span class="btn-label-sm">Storage</span>
+              <span class="btn-label-sm">Sync</span>
             </button>
             <button id="btnBackupJson" type="button" class="btn btn-ghost" title="Download JSON Backup (with photos)">
               ${icon('shield', 15, '#38bdf8')}

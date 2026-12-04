@@ -100,11 +100,12 @@ img {
 .mt-header-inner {
   max-width: 1040px;
   margin: 0 auto;
-  padding: 12px 16px;
+  padding: 10px 16px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
 
 .mt-brand {
@@ -112,6 +113,7 @@ img {
   align-items: center;
   gap: 10px;
   min-width: 0;
+  flex: 1 1 auto;
 }
 
 .mt-brand-badge {
@@ -1182,6 +1184,24 @@ const SEG7_TABLE = [
   { pat: [1, 1, 1, 1, 0, 1, 1], ch: '9' }
 ];
 
+let tesseractLoadPromise = null;
+
+function loadTesseractOnline() {
+  if (typeof window.Tesseract !== 'undefined') return Promise.resolve(window.Tesseract);
+  if (!navigator.onLine) return Promise.resolve(null);
+  if (tesseractLoadPromise) return tesseractLoadPromise;
+
+  tesseractLoadPromise = new Promise((resolve) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+    s.async = true;
+    s.onload = () => resolve(window.Tesseract || null);
+    s.onerror = () => resolve(null);
+    document.head.appendChild(s);
+  });
+  return tesseractLoadPromise;
+}
+
 function clampRoi(roi = DEFAULT_ROI) {
   const w = Math.min(0.6, Math.max(0.1, Number(roi.w) || DEFAULT_ROI.w));
   const h = Math.min(0.35, Math.max(0.06, Number(roi.h) || DEFAULT_ROI.h));
@@ -1190,7 +1210,7 @@ function clampRoi(roi = DEFAULT_ROI) {
   return { x: +x.toFixed(2), y: +y.toFixed(2), w: +w.toFixed(2), h: +h.toFixed(2) };
 }
 
-function buildOdoCropDataUrl(canvas, roi = DEFAULT_ROI) {
+function buildOdoCropCanvas(canvas, roi = DEFAULT_ROI) {
   const r = clampRoi(roi);
   const padX = Math.max(0, r.x - 0.01);
   const padY = Math.max(0, r.y - 0.02);
@@ -1206,7 +1226,30 @@ function buildOdoCropDataUrl(canvas, roi = DEFAULT_ROI) {
   crop.width = sw * 2;
   crop.height = sh * 2;
   crop.getContext('2d').drawImage(canvas, sx, sy, sw, sh, 0, 0, crop.width, crop.height);
-  return crop.toDataURL('image/jpeg', 0.9);
+  return crop;
+}
+
+function buildOdoCropDataUrl(canvas, roi = DEFAULT_ROI) {
+  return buildOdoCropCanvas(canvas, roi).toDataURL('image/jpeg', 0.9);
+}
+
+function findColumnSegments(bw, sw, by1, by2, minColSum) {
+  const segsX = [];
+  let inX = false;
+  let sxStart = 0;
+  for (let x = 0; x < sw; x++) {
+    let colSum = 0;
+    for (let y = by1; y <= by2; y++) colSum += bw[y * sw + x];
+    if (colSum >= minColSum && !inX) {
+      inX = true;
+      sxStart = x;
+    } else if (colSum < minColSum && inX) {
+      inX = false;
+      if (x - sxStart >= 4) segsX.push([sxStart, x - 1]);
+    }
+  }
+  if (inX && sw - sxStart >= 4) segsX.push([sxStart, sw - 1]);
+  return segsX;
 }
 
 function decodeWithThreshold(gray, integ, sw, sh, threshFactor) {
@@ -1225,6 +1268,15 @@ function decodeWithThreshold(gray, integ, sw, sh, threshFactor) {
     }
   }
 
+  // Mask out tall dark plastic bezel/frame columns (>55% of crop height)
+  for (let x = 0; x < sw; x++) {
+    let colTotal = 0;
+    for (let y = 0; y < sh; y++) colTotal += bw[y * sw + x];
+    if (colTotal > sh * 0.55) {
+      for (let y = 0; y < sh; y++) bw[y * sw + x] = 0;
+    }
+  }
+
   const rowCounts = new Int32Array(sh);
   let maxR = 0;
   for (let y = 0; y < sh; y++) {
@@ -1233,6 +1285,7 @@ function decodeWithThreshold(gray, integ, sw, sh, threshFactor) {
     rowCounts[y] = s;
     if (s > maxR) maxR = s;
   }
+  if (maxR === 0) return null;
 
   const bands = [];
   let inB = false;
@@ -1250,7 +1303,7 @@ function decodeWithThreshold(gray, integ, sw, sh, threshFactor) {
   if (inB) bands.push([bStart, sh - 1]);
   if (!bands.length) return null;
 
-  const validBands = bands.filter((b) => b[1] - b[0] >= 12 && b[1] - b[0] <= 65);
+  const validBands = bands.filter((b) => b[1] - b[0] >= 12 && b[1] - b[0] <= 60);
   const pickList = validBands.length ? validBands : bands;
   let bestBand = pickList[0];
   let bestScore = -1;
@@ -1263,27 +1316,20 @@ function decodeWithThreshold(gray, integ, sw, sh, threshFactor) {
     }
   }
   const [by1, by2] = bestBand;
+  const bandH = by2 - by1 + 1;
 
-  const segsX = [];
-  let inX = false;
-  let sxStart = 0;
-  for (let x = 0; x < sw; x++) {
-    let colSum = 0;
-    for (let y = by1; y <= by2; y++) colSum += bw[y * sw + x];
-    if (colSum >= 2 && !inX) {
-      inX = true;
-      sxStart = x;
-    } else if (colSum < 2 && inX) {
-      inX = false;
-      if (x - sxStart >= 4) segsX.push([sxStart, x - 1]);
-    }
+  let segsX = findColumnSegments(bw, sw, by1, by2, 3);
+  if (segsX.length < 5) {
+    segsX = findColumnSegments(bw, sw, by1, by2, 2);
   }
-  if (inX && sw - sxStart >= 4) segsX.push([sxStart, sw - 1]);
 
   const digits = [];
-  for (const [x1, x2] of segsX) {
-    const bwW = x2 - x1 + 1;
+  for (const [rawX1, rawX2] of segsX) {
+    const x1 = rawX1;
+    let x2 = rawX2;
+    let bwW = x2 - x1 + 1;
     if (bwW > Math.max(38, sw * 0.18)) continue;
+
     let ty1 = by2;
     let ty2 = by1;
     for (let y = by1; y <= by2; y++) {
@@ -1295,7 +1341,28 @@ function decodeWithThreshold(gray, integ, sw, sh, threshFactor) {
       }
     }
     const bh = ty2 - ty1 + 1;
-    if (bh < 13) continue;
+    if (bh < Math.max(13, Math.floor(bandH * 0.55))) continue;
+
+    // Trim touching trailing text (such as "km" touching the decimal digit)
+    if (bwW > bh * 0.68) {
+      const midLo = x1 + Math.floor(bh * 0.45);
+      const midHi = Math.min(x2 - 2, x1 + Math.floor(bh * 0.72));
+      if (midHi > midLo) {
+        let bestSplit = x2;
+        let minCol = Infinity;
+        for (let xx = midLo; xx <= midHi; xx++) {
+          let cs = 0;
+          for (let y = by1; y <= by2; y++) cs += bw[y * sw + xx];
+          if (cs < minCol) {
+            minCol = cs;
+            bestSplit = xx;
+          }
+        }
+        x2 = bestSplit;
+        bwW = x2 - x1 + 1;
+      }
+    }
+
     if (bwW / bh < 0.36) {
       digits.push('1');
       continue;
@@ -1321,7 +1388,7 @@ function decodeWithThreshold(gray, integ, sw, sh, threshFactor) {
       dens(0.25, 0.0, 0.8, 0.16, 0.08) > 0.24 ? 1 : 0,
       dens(0.72, 0.14, 0.96, 0.46, 0.05) > 0.24 ? 1 : 0,
       dens(0.71, 0.54, 0.95, 0.86, -0.05) > 0.24 ? 1 : 0,
-      dens(0.2, 0.84, 0.75, 1.0, -0.08) > 0.24 ? 1 : 0,
+      dens(0.12, 0.84, 0.62, 1.0, -0.08) > 0.26 ? 1 : 0,
       dens(0.04, 0.54, 0.27, 0.86, -0.05) > 0.24 ? 1 : 0,
       dens(0.05, 0.14, 0.28, 0.46, 0.05) > 0.24 ? 1 : 0,
       dens(0.22, 0.42, 0.78, 0.58, 0.0) > 0.24 ? 1 : 0
@@ -1392,10 +1459,46 @@ function decode7SegRegion(canvas, latestOdo = 0, roi = DEFAULT_ROI) {
   return fallback;
 }
 
-function detectOdoFromCanvas(canvas, latestOdo = 0, roi = DEFAULT_ROI) {
-  const odoPreviewUrl = buildOdoCropDataUrl(canvas, roi);
-  const odo = decode7SegRegion(canvas, latestOdo, roi);
-  return { odo, odoPreviewUrl };
+async function detectOdoFromCanvas(canvas, latestOdo = 0, roi = DEFAULT_ROI) {
+  const crop = buildOdoCropCanvas(canvas, roi);
+  const odoPreviewUrl = crop.toDataURL('image/jpeg', 0.9);
+  const seg7Val = decode7SegRegion(canvas, latestOdo, roi);
+  const inRange = seg7Val !== null && (latestOdo <= 0 || (seg7Val >= latestOdo && seg7Val <= latestOdo + 3000));
+  if (inRange) {
+    return { odo: seg7Val, odoPreviewUrl };
+  }
+
+  // Lazy online-only Tesseract fallback if pure-JS 7-segment reader missed
+  if (navigator.onLine) {
+    try {
+      const tess = await loadTesseractOnline();
+      if (tess) {
+        const res = await tess.recognize(crop, 'eng', {
+          tessedit_char_whitelist: '0123456789.'
+        });
+        const text = res?.data?.text || '';
+        const lines = text.split(/\r?\n/).map((l) => l.replace(/[^0-9.]/g, '')).filter(Boolean);
+        for (const line of lines) {
+          if (line === '1000') continue;
+          const m = line.match(/(\d{4,6}(?:\.\d)?)/);
+          if (m) {
+            let val = m[1];
+            if (!val.includes('.') && val.length === 6) {
+              val = `${val.slice(0, 5)}.${val.slice(5)}`;
+            }
+            const num = parseFloat(val);
+            if (!Number.isNaN(num) && (latestOdo <= 0 || (num >= latestOdo && num <= latestOdo + 3000))) {
+              return { odo: num, odoPreviewUrl };
+            }
+          }
+        }
+      }
+    } catch (err) {
+      // Ignore Tesseract network/worker errors offline
+    }
+  }
+
+  return { odo: seg7Val, odoPreviewUrl };
 }
 
 // --- store.js ---
@@ -1695,14 +1798,14 @@ class MotoHeader extends HTMLElement {
                 <span>MotoTrack</span>
                 <span id="mtNetPill" class="mt-offline-pill">${navigator.onLine ? (isOfflineReady ? 'On-Device PWA' : 'On-Device') : 'Offline Mode'}</span>
               </h1>
-              <p class="mt-brand-sub">100% On-Device OCR &amp; IndexedDB Storage</p>
+              <p class="mt-brand-sub">Local-First • On-Device OCR &amp; Cloud Sync Ready</p>
             </div>
           </div>
 
           <div class="mt-actions">
-            <button id="btnOpenSync" type="button" class="btn btn-ghost" title="Device Storage &amp; Sync">
+            <button id="btnOpenSync" type="button" class="btn btn-ghost" title="Device Storage &amp; Cloud Sync">
               ${icon('cloud', 15, '#fbbf24')}
-              <span class="btn-label-sm">Storage</span>
+              <span class="btn-label-sm">Sync</span>
             </button>
             <button id="btnBackupJson" type="button" class="btn btn-ghost" title="Download JSON Backup (with photos)">
               ${icon('shield', 15, '#38bdf8')}
@@ -1790,8 +1893,9 @@ class MotoStats extends HTMLElement {
       : '—';
     const latestDateText = latest ? formatDisplayDate(latest.date) : 'No entries yet';
 
-    const thirdMiniLabel = totalCost > 0 ? 'Fuel Spend' : 'Photos';
-    const thirdMiniValue = totalCost > 0 ? `${cur}${Math.round(totalCost).toLocaleString('en-IN')}` : String(computed.length);
+    const spendLine = totalCost > 0
+      ? `<div style="text-align:center;font-size:11px;color:#7dd3fc;">Total Fuel Spend: <span class="mono" style="font-weight:700;">${cur}${Math.round(totalCost).toLocaleString('en-IN')}</span></div>`
+      : '';
 
     this.innerHTML = `
       <div class="widget-shell">
@@ -1836,10 +1940,11 @@ class MotoStats extends HTMLElement {
             <div class="kpi-mini-val mono">${+totalLitres.toFixed(2)} L</div>
           </div>
           <div class="kpi-mini-item">
-            <div class="kpi-mini-label">${thirdMiniLabel}</div>
-            <div class="kpi-mini-val mono">${thirdMiniValue}</div>
+            <div class="kpi-mini-label">Photos</div>
+            <div class="kpi-mini-val mono">${computed.length}</div>
           </div>
         </div>
+        ${spendLine}
       </div>
     `;
 
@@ -2100,18 +2205,35 @@ class MotoChart extends HTMLElement {
         }));
     }
 
-    if (!series.length) {
-      this.pointsMeta = [];
-      ctx.fillStyle = '#64748b';
-      ctx.font = '12px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(emptyMsg, w / 2, h / 2);
-      return;
-    }
-
     const pad = { top: 20, right: 18, bottom: 30, left: 50 };
     const plotW = w - pad.left - pad.right;
     const plotH = h - pad.top - pad.bottom;
+
+    if (!series.length) {
+      this.pointsMeta = [];
+      ctx.font = '11px ui-monospace, monospace';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i <= 4; i++) {
+        const y = pad.top + plotH * (1 - i / 4);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.11)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(w - pad.right, y);
+        ctx.stroke();
+        ctx.fillStyle = '#64748b';
+        ctx.fillText((i * 10).toString(), pad.left - 8, y);
+      }
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '12px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(emptyMsg, pad.left + plotW / 2, pad.top + plotH / 2);
+      ctx.font = '11px ui-monospace, monospace';
+      ctx.fillStyle = '#64748b';
+      ctx.fillText('Waiting for data', pad.left + plotW / 2, pad.top + plotH + 14);
+      return;
+    }
 
     const vals = series.map((s) => s.val);
     let minV = Math.min(...vals);
@@ -2276,9 +2398,6 @@ class MotoLog extends HTMLElement {
                     <span style="font-size:11px;color:#94a3b8;">Filled:</span>
                     <input data-inline-litres="${item.id}" type="number" step="0.01" min="0" value="${item.litres ?? ''}" placeholder="0.0" class="mono" />
                     <span style="font-size:11px;color:#94a3b8;">L</span>
-                    <span style="font-size:11px;color:#64748b;">·</span>
-                    <span style="font-size:11px;color:#94a3b8;">${cur}</span>
-                    <input data-inline-cost="${item.id}" type="number" step="1" min="0" value="${item.cost ?? ''}" placeholder="Cost" class="mono" style="width:52px;" />
                     <button data-action="save-fuel" data-id="${item.id}" type="button" class="btn btn-primary" style="padding:3px 9px;font-size:11px;">Save</button>
                   </div>
                 </div>
@@ -2302,7 +2421,7 @@ class MotoLog extends HTMLElement {
             <p class="section-sub">Each photo stores the litres you added so the next photo computes mileage automatically.</p>
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <button id="btnClearAll" type="button" class="btn btn-danger">Start Fresh</button>
+            <button id="btnClearAll" type="button" class="btn btn-danger">Start Fresh (Clear Test Data)</button>
             <button id="btnResetSamples" type="button" class="btn btn-ghost">Load Test Data</button>
           </div>
         </div>
@@ -2331,15 +2450,14 @@ class MotoLog extends HTMLElement {
         this.dispatchEvent(new CustomEvent('moto:delete-entry', { bubbles: true, detail: { id } }));
       } else if (action === 'save-fuel') {
         const lInput = this.querySelector(`input[data-inline-litres="${id}"]`);
-        const cInput = this.querySelector(`input[data-inline-cost="${id}"]`);
         const lVal = lInput ? parseFloat(lInput.value) : NaN;
-        const cVal = cInput ? parseFloat(cInput.value) : NaN;
+        const existing = store.entries.find((x) => x.id === id);
         this.dispatchEvent(new CustomEvent('moto:save-inline-fuel', {
           bubbles: true,
           detail: {
             id,
             litres: !Number.isNaN(lVal) && lVal > 0 ? lVal : null,
-            cost: !Number.isNaN(cVal) && cVal > 0 ? cVal : null
+            cost: existing?.cost ?? null
           }
         }));
       }
@@ -2481,7 +2599,7 @@ class MotoEntryModal extends HTMLElement {
       const roiCfg = syncSliderLabels();
       store.updateSettings({ roi: roiCfg });
       const canvas = await dataUrlToCanvas(this.currentImage);
-      const res = detectOdoFromCanvas(canvas, 0, roiCfg);
+      const res = await detectOdoFromCanvas(canvas, 0, roiCfg);
       this.currentOdoPreview = res.odoPreviewUrl;
       this.querySelector('#modalOdoZoomImg').src = res.odoPreviewUrl;
       const badge = this.querySelector('#modalOdoBadge');
@@ -2588,8 +2706,8 @@ class MotoEntryModal extends HTMLElement {
           zoomWrap.classList.remove('hidden');
         } else {
           zoomWrap.classList.remove('hidden');
-          dataUrlToCanvas(item.image).then((canvas) => {
-            const res = detectOdoFromCanvas(canvas, 0, store.settings.roi);
+          dataUrlToCanvas(item.image).then(async (canvas) => {
+            const res = await detectOdoFromCanvas(canvas, 0, store.settings.roi);
             zoomImg.src = res.odoPreviewUrl;
           }).catch(() => zoomWrap.classList.add('hidden'));
         }
@@ -2878,7 +2996,7 @@ async function handleFiles(files, dropzoneEl, entryModalEl, toastEl) {
     let odoGuess = null;
     let odoPreviewUrl = null;
     if (autoOcr) {
-      const res = detectOdoFromCanvas(canvas, latestExisting, store.settings.roi);
+      const res = await detectOdoFromCanvas(canvas, latestExisting, store.settings.roi);
       odoGuess = res.odo;
       odoPreviewUrl = res.odoPreviewUrl;
     }

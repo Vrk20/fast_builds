@@ -44,7 +44,7 @@ async function handleFiles(files, dropzoneEl, entryModalEl, toastEl) {
     let odoGuess = null;
     let odoPreviewUrl = null;
     if (autoOcr) {
-      const res = detectOdoFromCanvas(canvas, latestExisting, store.settings.roi);
+      const res = await detectOdoFromCanvas(canvas, latestExisting, store.settings.roi);
       odoGuess = res.odo;
       odoPreviewUrl = res.odoPreviewUrl;
     }

@@ -19,6 +19,24 @@ const SEG7_TABLE = [
   { pat: [1, 1, 1, 1, 0, 1, 1], ch: '9' }
 ];
 
+let tesseractLoadPromise = null;
+
+function loadTesseractOnline() {
+  if (typeof window.Tesseract !== 'undefined') return Promise.resolve(window.Tesseract);
+  if (!navigator.onLine) return Promise.resolve(null);
+  if (tesseractLoadPromise) return tesseractLoadPromise;
+
+  tesseractLoadPromise = new Promise((resolve) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+    s.async = true;
+    s.onload = () => resolve(window.Tesseract || null);
+    s.onerror = () => resolve(null);
+    document.head.appendChild(s);
+  });
+  return tesseractLoadPromise;
+}
+
 export function clampRoi(roi = DEFAULT_ROI) {
   const w = Math.min(0.6, Math.max(0.1, Number(roi.w) || DEFAULT_ROI.w));
   const h = Math.min(0.35, Math.max(0.06, Number(roi.h) || DEFAULT_ROI.h));
@@ -27,7 +45,7 @@ export function clampRoi(roi = DEFAULT_ROI) {
   return { x: +x.toFixed(2), y: +y.toFixed(2), w: +w.toFixed(2), h: +h.toFixed(2) };
 }
 
-export function buildOdoCropDataUrl(canvas, roi = DEFAULT_ROI) {
+export function buildOdoCropCanvas(canvas, roi = DEFAULT_ROI) {
   const r = clampRoi(roi);
   const padX = Math.max(0, r.x - 0.01);
   const padY = Math.max(0, r.y - 0.02);
@@ -43,7 +61,30 @@ export function buildOdoCropDataUrl(canvas, roi = DEFAULT_ROI) {
   crop.width = sw * 2;
   crop.height = sh * 2;
   crop.getContext('2d').drawImage(canvas, sx, sy, sw, sh, 0, 0, crop.width, crop.height);
-  return crop.toDataURL('image/jpeg', 0.9);
+  return crop;
+}
+
+export function buildOdoCropDataUrl(canvas, roi = DEFAULT_ROI) {
+  return buildOdoCropCanvas(canvas, roi).toDataURL('image/jpeg', 0.9);
+}
+
+function findColumnSegments(bw, sw, by1, by2, minColSum) {
+  const segsX = [];
+  let inX = false;
+  let sxStart = 0;
+  for (let x = 0; x < sw; x++) {
+    let colSum = 0;
+    for (let y = by1; y <= by2; y++) colSum += bw[y * sw + x];
+    if (colSum >= minColSum && !inX) {
+      inX = true;
+      sxStart = x;
+    } else if (colSum < minColSum && inX) {
+      inX = false;
+      if (x - sxStart >= 4) segsX.push([sxStart, x - 1]);
+    }
+  }
+  if (inX && sw - sxStart >= 4) segsX.push([sxStart, sw - 1]);
+  return segsX;
 }
 
 function decodeWithThreshold(gray, integ, sw, sh, threshFactor) {
@@ -62,6 +103,15 @@ function decodeWithThreshold(gray, integ, sw, sh, threshFactor) {
     }
   }
 
+  // Mask out tall dark plastic bezel/frame columns (>55% of crop height)
+  for (let x = 0; x < sw; x++) {
+    let colTotal = 0;
+    for (let y = 0; y < sh; y++) colTotal += bw[y * sw + x];
+    if (colTotal > sh * 0.55) {
+      for (let y = 0; y < sh; y++) bw[y * sw + x] = 0;
+    }
+  }
+
   const rowCounts = new Int32Array(sh);
   let maxR = 0;
   for (let y = 0; y < sh; y++) {
@@ -70,6 +120,7 @@ function decodeWithThreshold(gray, integ, sw, sh, threshFactor) {
     rowCounts[y] = s;
     if (s > maxR) maxR = s;
   }
+  if (maxR === 0) return null;
 
   const bands = [];
   let inB = false;
@@ -87,7 +138,7 @@ function decodeWithThreshold(gray, integ, sw, sh, threshFactor) {
   if (inB) bands.push([bStart, sh - 1]);
   if (!bands.length) return null;
 
-  const validBands = bands.filter((b) => b[1] - b[0] >= 12 && b[1] - b[0] <= 65);
+  const validBands = bands.filter((b) => b[1] - b[0] >= 12 && b[1] - b[0] <= 60);
   const pickList = validBands.length ? validBands : bands;
   let bestBand = pickList[0];
   let bestScore = -1;
@@ -100,27 +151,20 @@ function decodeWithThreshold(gray, integ, sw, sh, threshFactor) {
     }
   }
   const [by1, by2] = bestBand;
+  const bandH = by2 - by1 + 1;
 
-  const segsX = [];
-  let inX = false;
-  let sxStart = 0;
-  for (let x = 0; x < sw; x++) {
-    let colSum = 0;
-    for (let y = by1; y <= by2; y++) colSum += bw[y * sw + x];
-    if (colSum >= 2 && !inX) {
-      inX = true;
-      sxStart = x;
-    } else if (colSum < 2 && inX) {
-      inX = false;
-      if (x - sxStart >= 4) segsX.push([sxStart, x - 1]);
-    }
+  let segsX = findColumnSegments(bw, sw, by1, by2, 3);
+  if (segsX.length < 5) {
+    segsX = findColumnSegments(bw, sw, by1, by2, 2);
   }
-  if (inX && sw - sxStart >= 4) segsX.push([sxStart, sw - 1]);
 
   const digits = [];
-  for (const [x1, x2] of segsX) {
-    const bwW = x2 - x1 + 1;
+  for (const [rawX1, rawX2] of segsX) {
+    const x1 = rawX1;
+    let x2 = rawX2;
+    let bwW = x2 - x1 + 1;
     if (bwW > Math.max(38, sw * 0.18)) continue;
+
     let ty1 = by2;
     let ty2 = by1;
     for (let y = by1; y <= by2; y++) {
@@ -132,7 +176,28 @@ function decodeWithThreshold(gray, integ, sw, sh, threshFactor) {
       }
     }
     const bh = ty2 - ty1 + 1;
-    if (bh < 13) continue;
+    if (bh < Math.max(13, Math.floor(bandH * 0.55))) continue;
+
+    // Trim touching trailing text (such as "km" touching the decimal digit)
+    if (bwW > bh * 0.68) {
+      const midLo = x1 + Math.floor(bh * 0.45);
+      const midHi = Math.min(x2 - 2, x1 + Math.floor(bh * 0.72));
+      if (midHi > midLo) {
+        let bestSplit = x2;
+        let minCol = Infinity;
+        for (let xx = midLo; xx <= midHi; xx++) {
+          let cs = 0;
+          for (let y = by1; y <= by2; y++) cs += bw[y * sw + xx];
+          if (cs < minCol) {
+            minCol = cs;
+            bestSplit = xx;
+          }
+        }
+        x2 = bestSplit;
+        bwW = x2 - x1 + 1;
+      }
+    }
+
     if (bwW / bh < 0.36) {
       digits.push('1');
       continue;
@@ -158,7 +223,7 @@ function decodeWithThreshold(gray, integ, sw, sh, threshFactor) {
       dens(0.25, 0.0, 0.8, 0.16, 0.08) > 0.24 ? 1 : 0,
       dens(0.72, 0.14, 0.96, 0.46, 0.05) > 0.24 ? 1 : 0,
       dens(0.71, 0.54, 0.95, 0.86, -0.05) > 0.24 ? 1 : 0,
-      dens(0.2, 0.84, 0.75, 1.0, -0.08) > 0.24 ? 1 : 0,
+      dens(0.12, 0.84, 0.62, 1.0, -0.08) > 0.26 ? 1 : 0,
       dens(0.04, 0.54, 0.27, 0.86, -0.05) > 0.24 ? 1 : 0,
       dens(0.05, 0.14, 0.28, 0.46, 0.05) > 0.24 ? 1 : 0,
       dens(0.22, 0.42, 0.78, 0.58, 0.0) > 0.24 ? 1 : 0
@@ -229,8 +294,44 @@ export function decode7SegRegion(canvas, latestOdo = 0, roi = DEFAULT_ROI) {
   return fallback;
 }
 
-export function detectOdoFromCanvas(canvas, latestOdo = 0, roi = DEFAULT_ROI) {
-  const odoPreviewUrl = buildOdoCropDataUrl(canvas, roi);
-  const odo = decode7SegRegion(canvas, latestOdo, roi);
-  return { odo, odoPreviewUrl };
+export async function detectOdoFromCanvas(canvas, latestOdo = 0, roi = DEFAULT_ROI) {
+  const crop = buildOdoCropCanvas(canvas, roi);
+  const odoPreviewUrl = crop.toDataURL('image/jpeg', 0.9);
+  const seg7Val = decode7SegRegion(canvas, latestOdo, roi);
+  const inRange = seg7Val !== null && (latestOdo <= 0 || (seg7Val >= latestOdo && seg7Val <= latestOdo + 3000));
+  if (inRange) {
+    return { odo: seg7Val, odoPreviewUrl };
+  }
+
+  // Lazy online-only Tesseract fallback if pure-JS 7-segment reader missed
+  if (navigator.onLine) {
+    try {
+      const tess = await loadTesseractOnline();
+      if (tess) {
+        const res = await tess.recognize(crop, 'eng', {
+          tessedit_char_whitelist: '0123456789.'
+        });
+        const text = res?.data?.text || '';
+        const lines = text.split(/\r?\n/).map((l) => l.replace(/[^0-9.]/g, '')).filter(Boolean);
+        for (const line of lines) {
+          if (line === '1000') continue;
+          const m = line.match(/(\d{4,6}(?:\.\d)?)/);
+          if (m) {
+            let val = m[1];
+            if (!val.includes('.') && val.length === 6) {
+              val = `${val.slice(0, 5)}.${val.slice(5)}`;
+            }
+            const num = parseFloat(val);
+            if (!Number.isNaN(num) && (latestOdo <= 0 || (num >= latestOdo && num <= latestOdo + 3000))) {
+              return { odo: num, odoPreviewUrl };
+            }
+          }
+        }
+      }
+    } catch (err) {
+      // Ignore Tesseract network/worker errors offline
+    }
+  }
+
+  return { odo: seg7Val, odoPreviewUrl };
 }
